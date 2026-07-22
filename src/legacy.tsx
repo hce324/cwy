@@ -159,9 +159,13 @@ function Sparkline({ data, tone = "blue" }) {
 Sparkline = React.memo(Sparkline);
 
 function MetricCard({ label, value, note, trend, tone, onClick, spark }) {
+  // 把 "12张" / "98.6%" / "¥842.66万" 拆成「数字 + 单位」，让单位字号更小、更轻盈
+  const m = typeof value === "string" ? value.match(/^(.+?)([\u4e00-\u9fff%‰]+)$/) : null;
+  const num = m ? m[1] : value;
+  const unit = m ? m[2] : null;
   return /*#__PURE__*/React.createElement("button", { className: "metric-card", onClick: onClick, "aria-label": `${label}: ${value}, ${trend || ''} ${note || ''}` }, /*#__PURE__*/
   React.createElement("div", { className: "metric-head" }, /*#__PURE__*/React.createElement("span", null, label), /*#__PURE__*/React.createElement("i", { className: `metric-dot ${tone}`, "aria-hidden": "true" })), /*#__PURE__*/
-  React.createElement("strong", null, value), /*#__PURE__*/
+  React.createElement("strong", null, num, unit ? /*#__PURE__*/React.createElement("span", { className: "metric-unit", "aria-hidden": "true" }, unit) : null), /*#__PURE__*/
   spark ? /*#__PURE__*/React.createElement("div", { className: "metric-spark" }, /*#__PURE__*/React.createElement(Sparkline, { data: spark, tone: tone })) : null, /*#__PURE__*/
   React.createElement("div", { className: "metric-foot" }, /*#__PURE__*/React.createElement("span", { className: trend && trend.startsWith("+") ? "up" : "muted" }, trend), /*#__PURE__*/React.createElement("span", null, note))
   );
@@ -3639,7 +3643,6 @@ function Home() {
   return /*#__PURE__*/React.createElement("div", { className: `app-shell ${role === "财务负责人" ? "" : "role-limited"} ${sidebarCollapsed ? "collapsed" : ""}` }, /*#__PURE__*/
   React.createElement("aside", { className: `sidebar ${sidebarCollapsed ? "collapsed" : ""}` }, /*#__PURE__*/
   React.createElement("div", { className: "brand" }, /*#__PURE__*/React.createElement("i", null, "财"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, "财务云"), /*#__PURE__*/React.createElement("small", null, "财务管理协同平台"))), /*#__PURE__*/
-  React.createElement("div", { className: "company-select" }, /*#__PURE__*/React.createElement("i", null, "企"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("small", null, "当前公司"), /*#__PURE__*/React.createElement("strong", null, "澜川数字科技有限公司")), /*#__PURE__*/React.createElement("b", null, "⌄")), /*#__PURE__*/
   React.createElement("div", { className: "nav-group" }, /*#__PURE__*/React.createElement("p", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }, onClick: () => setFinModuleExpanded((v) => !v) }, "财务模块", /*#__PURE__*/React.createElement("b", { style: { transform: finModuleExpanded ? "rotate(180deg)" : "none", transition: "transform .18s" } }, "⌄"))), /*#__PURE__*/
   React.createElement(SidebarNav, { groups: visibleGroups, view: view, role: role, expanded: workbenchExpanded, setExpanded: setWorkbenchExpanded, navigate: navigateTo }), /*#__PURE__*/
   React.createElement("div", { className: "sidebar-foot" }, /*#__PURE__*/React.createElement("button", { className: "sidebar-collapse-btn", onClick: () => setSidebarCollapsed((v) => !v), title: sidebarCollapsed ? "展开侧边栏" : "收起侧边栏" }, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "chevron-down", size: 15, className: sidebarCollapsed ? "rot-right" : "rot-left" })), /*#__PURE__*/React.createElement("span", null, sidebarCollapsed ? "展开" : "收起菜单")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "help", size: 15 })), /*#__PURE__*/React.createElement("span", null, "帮助与反馈")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "settings", size: 15 })), /*#__PURE__*/React.createElement("span", null, "系统设置")))

@@ -186,10 +186,10 @@ body::-webkit-scrollbar-thumb {
   background: var(--navy);
   box-shadow: none;
 }
-/* 品牌区强化 */
+/* 品牌区强化：下移让视觉更平衡 */
 .brand {
   border-bottom-color: rgba(255, 255, 255, 0.07);
-  padding: 0 14px;
+  padding: 26px 14px 18px;
   gap: 12px;
 }
 .brand > i {
@@ -208,17 +208,6 @@ body::-webkit-scrollbar-thumb {
   text-transform: uppercase;
   font-size: 10px;
   color: #6b7fa0;
-}
-.company-select {
-  border-radius: var(--r-card);
-  border-color: rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  transition: background var(--transition-fast),
-              border-color var(--transition-fast);
-}
-.company-select:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.18);
 }
 
 /* 导航组标题 */
@@ -559,6 +548,23 @@ body::-webkit-scrollbar-thumb {
   margin: 10px 0 8px;
   font-weight: 700;
   color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+/* 单位字体：跟在主数字后面，字号小、字重轻、颜色淡，形成层级 */
+.metric-card > strong .metric-unit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-2);
+  letter-spacing: 0;
+  font-style: normal;
+  line-height: 1;
+  padding-left: 2px;
+  /* 中文优先：IBM Plex Sans 拉丁好看，但单位多是中文，让系统回落到苹方/雅黑 */
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
 }
 .metric-head {
   color: var(--muted);
