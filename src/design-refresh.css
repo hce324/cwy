@@ -1,0 +1,1160 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   财务云 · 设计系统 v4 — Professional Authority
+   设计方向：Swiss Modernism × 金融终端
+   原则：功能优先、克制配色、排版驱动、微妙交互
+   加载顺序：global.css 之后。仅升级视觉令牌与微交互，不改动 DOM 与业务逻辑。
+   与 v3 的区别：移除所有渐变/发光/毛玻璃/弹性动画/彩色阴影/大圆角等 AI 味元素。
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 设计令牌：干净、克制、权威 ── */
+:root {
+  /* 主色系 — 深海军蓝，权威而专业 */
+  --navy: #0b1a2f;
+  --navy2: #162d4a;
+  --blue: #2563eb;
+  --blue-600: #1d4ed8;
+  --blue-50: #eff4ff;
+  --teal: #0d9488;
+  --teal-50: #ecfdf7;
+  --red: #dc2626;
+  --red-50: #fef2f2;
+  --amber: #d97706;
+  --amber-50: #fffbeb;
+  --purple: #6d28d9;
+
+  /* 文字色阶 */
+  --ink: #111827;
+  --ink-2: #374151;
+  --muted: #6b7280;
+  --muted-2: #9ca3af;
+
+  /* 表面与边框 */
+  --line: #e5e7eb;
+  --line-2: #f3f4f6;
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+
+  /* 阴影 — 极简，仅用单层，无彩色 */
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --e2: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --e3: 0 4px 6px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow: var(--e2);
+  --shadow-md: var(--e3);
+
+  /* 圆角 — 收紧，专业感 */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+
+  /* 缓动 — 线性/轻微缓出，无弹性 */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* 间距基准 — 8px 网格 */
+  --rhythm: 16px;
+  --rhythm-lg: 24px;
+}
+
+/* ── 2. 基础质感 ── */
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  letter-spacing: 0;
+}
+::selection {
+  background: rgba(37, 99, 235, 0.15);
+  color: var(--ink);
+}
+strong,
+b,
+.metric-value,
+.metric-card > strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 统一滚动条 — 低调 */
+.sidebar::-webkit-scrollbar,
+.drawer::-webkit-scrollbar,
+.content::-webkit-scrollbar,
+.ps-table::-webkit-scrollbar,
+.data-table::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sidebar::-webkit-scrollbar-thumb,
+.drawer::-webkit-scrollbar-thumb,
+.content::-webkit-scrollbar-thumb,
+.ps-table::-webkit-scrollbar-thumb,
+.data-table::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: rgba(107, 114, 128, 0.3);
+  border-radius: 3px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 统一焦点环 */
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ── 3. 入场动画 — 极简淡入，无级联、无弹性 ── */
+@keyframes v4FadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── 4. 侧边栏：纯色深底，干净激活态 ── */
+.sidebar {
+  background: #0b1a2f;
+  box-shadow: none;
+}
+.brand {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.brand > i {
+  border-radius: var(--r-md);
+  background: var(--blue);
+  box-shadow: none;
+}
+.brand strong {
+  letter-spacing: 0.5px;
+}
+.company-select {
+  border-radius: var(--r-md);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.company-select:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.nav-group > p {
+  letter-spacing: 1px;
+  font-weight: 600;
+  color: #64748b;
+}
+.nav-group button,
+.sidebar-foot button {
+  border-radius: var(--r-md);
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
+  position: relative;
+  color: #94a3b8;
+}
+.nav-group button:hover:not(.active),
+.sidebar-foot button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+}
+.nav-group button:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+/* 激活态：纯色蓝底 + 左侧白色指示条，无渐变无发光 */
+.nav-group button.active {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: none;
+  font-weight: 600;
+}
+.nav-group button.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: #fff;
+  box-shadow: none;
+}
+.nav-group button.active i {
+  color: #fff;
+}
+.nav-group button:not(.active) i {
+  color: #94a3b8;
+}
+.nav-group button.active b {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+/* AI 高亮导航：克制版 */
+.nav-group button.ai-highlight:not(.active) {
+  background: rgba(37, 99, 235, 0.08);
+  color: #93c5fd;
+}
+.nav-group button.ai-highlight:not(.active) i {
+  color: #60a5fa;
+}
+.nav-group button.ai-highlight:not(.active):hover {
+  background: rgba(37, 99, 235, 0.14);
+}
+.workbench-subnav button {
+  border-radius: var(--r-sm);
+  color: #94a3b8;
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
+}
+.workbench-subnav button:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.06);
+}
+.workbench-subnav button.active {
+  background: rgba(37, 99, 235, 0.25);
+  color: #bfdbfe;
+  box-shadow: none;
+}
+
+/* ── 5. 顶栏：纯白实底，细线分割 ── */
+.topbar {
+  background: #fff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+  z-index: 30;
+}
+.breadcrumb strong {
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+.date-pill {
+  border-radius: var(--r-sm);
+  border-color: var(--line);
+  transition: border-color 0.15s var(--ease);
+}
+.date-pill:hover {
+  border-color: #d1d5db;
+  box-shadow: none;
+  transform: none;
+}
+.icon-btn {
+  border-radius: var(--r-sm);
+  transition: background 0.12s var(--ease), color 0.12s var(--ease);
+  color: var(--muted);
+}
+.icon-btn:hover {
+  background: var(--line-2);
+  color: var(--ink);
+  transform: none;
+}
+.presentation-toggle {
+  border-radius: var(--r-sm);
+  font-weight: 500;
+  transition: all 0.15s var(--ease);
+}
+.avatar {
+  background: var(--blue);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+/* ── 6. 内容区：干净节奏 ── */
+.content {
+  padding: 24px 32px 48px;
+  max-width: 1440px;
+}
+.content > * {
+  animation: v4FadeIn 0.2s var(--ease) both;
+}
+
+/* 页面标题区 — 无毛玻璃吸顶效果 */
+.page-header {
+  position: static;
+  top: auto;
+  z-index: auto;
+  margin: 0 0 20px;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
+  animation: none;
+}
+.page-header h1 {
+  letter-spacing: -0.3px;
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+.page-header-text p,
+.eyebrow {
+  letter-spacing: 0.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ── 7. 主栅格间距 ── */
+.metrics-grid {
+  gap: var(--rhythm);
+}
+.overview-grid {
+  gap: var(--rhythm);
+}
+.two-columns {
+  gap: var(--rhythm);
+}
+.profit-grid {
+  gap: var(--rhythm);
+}
+.boss-grid {
+  gap: 20px;
+}
+.cash-kpi-grid,
+.payable-kpi-grid,
+.inventory-kpi-grid {
+  gap: var(--rhythm);
+}
+.summary-strip,
+.import-grid {
+  gap: var(--rhythm);
+}
+.receivable-layout,
+.payable-layout,
+.budget-layout,
+.inventory-layout {
+  gap: var(--rhythm);
+}
+
+/* ── 8. 面板：干净边框 + 轻阴影 ── */
+.panel {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.15s var(--ease);
+}
+.panel:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--line);
+  transform: none;
+}
+.panel-title h2 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+.panel-title p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── 9. KPI / 指标卡：克制、专业 ── */
+.metric-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+  transition: box-shadow 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+/* 移除左侧彩色装饰条 */
+.metric-card::after {
+  display: none;
+}
+.metric-card:hover {
+  transform: none;
+  box-shadow: var(--shadow-md);
+  border-color: #d1d5db;
+}
+.metric-card:active {
+  transform: none;
+}
+.metric-card > strong {
+  font-size: 24px;
+  letter-spacing: -0.3px;
+  margin: 8px 0 6px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.metric-head {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+/* 小圆点：右上角色块，干净不旋转 */
+.metric-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: none !important;
+  display: inline-block;
+  transition: none;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.metric-card:hover .metric-dot {
+  transform: none;
+}
+.metric-dot.blue {
+  background: var(--blue);
+}
+.metric-dot.teal {
+  background: var(--teal);
+}
+.metric-dot.amber {
+  background: var(--amber);
+}
+.metric-dot.red {
+  background: var(--red);
+}
+.metric-dot.purple {
+  background: var(--purple);
+}
+.metric-dot.green {
+  background: var(--teal);
+}
+.metric-foot {
+  font-size: 11px;
+  color: var(--muted);
+}
+.metric-foot .up {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* 移除 KPI 级联入场动画 */
+.metrics-grid .metric-card {
+  animation: none;
+}
+
+/* ── 10. 按钮：纯色，无渐变 ── */
+.primary {
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  border-radius: var(--r-md);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: none;
+  transition: background 0.15s var(--ease), transform 0.1s var(--ease);
+}
+.primary:hover {
+  background: var(--blue-600);
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+.primary:active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+.secondary {
+  border-radius: var(--r-md);
+  border-color: var(--line);
+  color: var(--ink-2);
+  background: #fff;
+  transition: all 0.15s var(--ease);
+  box-shadow: none;
+}
+.secondary:hover {
+  border-color: #d1d5db;
+  color: var(--ink);
+  background: #f9fafb;
+  transform: none;
+  box-shadow: none;
+}
+.secondary:active {
+  transform: scale(0.98);
+}
+.text-btn {
+  border-radius: var(--r-sm);
+  color: var(--blue);
+  transition: background 0.12s var(--ease);
+}
+.text-btn:hover {
+  background: var(--blue-50);
+  color: var(--blue-600);
+}
+
+.page-actions .primary,
+.page-actions .secondary {
+  box-shadow: none;
+}
+
+/* ── 11. 状态徽章：清晰易读 ── */
+.status {
+  border-radius: var(--r-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.status.blue {
+  background: var(--blue-50);
+  color: var(--blue);
+}
+.status.teal {
+  background: var(--teal-50);
+  color: var(--teal);
+}
+.status.red {
+  background: var(--red-50);
+  color: var(--red);
+}
+.status.amber {
+  background: var(--amber-50);
+  color: var(--amber);
+}
+.status.purple {
+  background: #f5f3ff;
+  color: var(--purple);
+}
+.status.green {
+  background: var(--teal-50);
+  color: var(--teal);
+}
+.status.gray {
+  background: #f3f4f6;
+  color: var(--muted);
+}
+
+/* ── 12. 表格：吸顶表头 + 悬浮行 ── */
+.data-table .th,
+.ps-row.head,
+.tr.head,
+.caishu-msg-bubble th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f9fafb;
+  box-shadow: inset 0 -1px 0 var(--line);
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  font-size: 11px;
+}
+.data-table .tr,
+.tr {
+  transition: background 0.1s var(--ease);
+}
+.data-table .tr:hover:not(.th),
+.tr:hover:not(.th) {
+  background: #f9fafb;
+}
+/* 斑马纹 */
+.data-table .tr:not(.th):nth-child(even) {
+  background: #fafbfc;
+}
+.data-table .tr:not(.th):nth-child(even):hover {
+  background: #f3f4f6;
+}
+.req-row {
+  transition: background 0.1s var(--ease);
+}
+.req-row:hover:not(.req-head) {
+  background: #f9fafb;
+}
+
+/* ── 13. 表单控件 ── */
+input,
+select,
+textarea {
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  border-radius: var(--r-sm);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  outline: none;
+}
+
+/* ── 14. 抽屉与遮罩 ── */
+.overlay {
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: v4FadeIn 0.15s var(--ease);
+}
+.drawer {
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
+  animation: v4FadeIn 0.2s var(--ease-out);
+}
+.drawer-close {
+  border-radius: var(--r-sm);
+  transition: background 0.12s var(--ease);
+}
+.drawer-close:hover {
+  background: var(--line-2);
+  transform: none;
+}
+.drawer-note {
+  border-radius: var(--r-sm);
+  background: var(--blue-50);
+  color: var(--blue-600);
+}
+.amount-block {
+  border-radius: var(--r-md);
+  background: #f9fafb;
+  border: 1px solid var(--line);
+}
+
+/* ── 15. Toast ── */
+.toast {
+  border-radius: var(--r-md);
+  background: #1f2937;
+  backdrop-filter: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+/* ── 16. AI 模块：去魅版 ── */
+/* 移除浮动 AI 按钮的紫罗兰渐变和脉冲 */
+.ai-float-fab {
+  background: var(--blue);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  border-radius: var(--r-md);
+  transition: background 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.ai-float-fab:hover {
+  background: var(--blue-600);
+  transform: none;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+.ai-float-fab:active {
+  transform: scale(0.98);
+}
+.ai-float-fab-icon {
+  animation: none;
+}
+.ai-float-panel {
+  border-radius: var(--r-lg);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--line);
+  animation: v4FadeIn 0.15s var(--ease-out);
+}
+.ai-float-head {
+  background: #1e293b;
+}
+.ai-float-head .ai-banner-icon {
+  animation: none;
+  background: var(--blue);
+  box-shadow: none;
+}
+.ai-module-bar {
+  border-radius: var(--r-lg);
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.ai-module-btn {
+  border-radius: var(--r-md);
+  background: var(--blue);
+  border: 1px solid var(--blue);
+  color: #fff;
+  box-shadow: none;
+  transition: background 0.15s var(--ease);
+}
+.ai-module-btn:hover {
+  background: var(--blue-600);
+  transform: none;
+  box-shadow: none;
+}
+.ai-module-btn i {
+  animation: none;
+}
+/* AI 脉冲点：保留但更克制 */
+.ai-pulse-dot {
+  animation: v4Pulse 2s infinite;
+}
+@keyframes v4Pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+/* AI banner */
+.ai-overview-banner {
+  background: #1e293b;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+}
+.ai-banner-icon {
+  animation: none;
+  background: var(--blue);
+  box-shadow: none;
+}
+
+/* ── 17. 诊断卡片与按钮 ── */
+.diag-btn {
+  border: 1px solid var(--blue);
+  background: #fff;
+  color: var(--blue);
+  border-radius: var(--r-md);
+  box-shadow: none;
+  transition: background 0.15s var(--ease);
+}
+.diag-btn:hover {
+  background: var(--blue-50);
+  filter: none;
+}
+.diag-btn::before {
+  display: none;
+}
+.topbar-ai-btn {
+  border-color: var(--blue);
+  background: #fff;
+  color: var(--blue);
+  border-radius: var(--r-md);
+  transition: background 0.15s var(--ease);
+}
+.topbar-ai-btn:hover {
+  background: var(--blue-50);
+}
+.topbar-ai-btn i {
+  animation: none;
+}
+
+/* ── 18. 导入卡 / 角色场景 ── */
+.role-context {
+  border-radius: var(--r-lg);
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.import-card,
+.upload-zone {
+  border-radius: var(--r-lg);
+  border-color: var(--line);
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.import-card:hover,
+.upload-zone:hover {
+  border-color: #d1d5db;
+  box-shadow: var(--shadow-md);
+  transform: none;
+}
+
+/* ── 19. 风险行 / 关注项 ── */
+.risk-row {
+  border-radius: var(--r-sm);
+  transition: background 0.1s var(--ease);
+}
+.risk-row:hover {
+  background: #fef2f2;
+  transform: none;
+  box-shadow: none;
+}
+.attention-item {
+  border-radius: var(--r-sm);
+  transition: background 0.1s var(--ease);
+}
+.attention-item:hover {
+  background: #f9fafb;
+  transform: none;
+}
+
+/* ── 20. CSS 图表：干净配色 ── */
+.progress,
+.ps-rank-track {
+  border-radius: 4px;
+  background: var(--line-2);
+}
+.progress i {
+  background: var(--blue);
+  border-radius: 4px;
+  transition: width 0.3s var(--ease);
+}
+.progress i.warn {
+  background: var(--amber);
+}
+.aging-bar i,
+.turnover-bar,
+.history-bar,
+.trend-bar,
+.cf-seg {
+  border-radius: 2px;
+}
+/* 柱状图：纯色无渐变 */
+.ps-bar i,
+.ps-trend-col i,
+.bar-pair i {
+  background: var(--blue);
+  border-radius: 3px 3px 0 0;
+  transition: opacity 0.15s var(--ease);
+}
+.ps-bar b,
+.ps-trend-col b,
+.bar-pair b {
+  background: #bfdbfe;
+  border-radius: 3px 3px 0 0;
+}
+.ps-bar:hover i,
+.ps-bar:hover b,
+.ps-trend-col:hover i,
+.ps-trend-col:hover b,
+.bar-pair:hover i,
+.bar-pair:hover b {
+  filter: none;
+  opacity: 0.85;
+}
+.boss-waterfall i {
+  border-radius: 3px 3px 0 0;
+  background: var(--blue);
+  transition: opacity 0.15s var(--ease);
+}
+.boss-waterfall i.cost {
+  background: var(--amber);
+}
+.boss-waterfall i.loss {
+  background: var(--red);
+}
+.boss-waterfall i.result {
+  background: var(--teal);
+}
+.cf-stack-bar {
+  border-radius: 3px 3px 0 0;
+}
+
+/* ── 21. 侧边栏可折叠 ── */
+.sidebar-collapse-btn {
+  border-radius: var(--r-md);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  transition: background 0.12s var(--ease);
+}
+.sidebar-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ── 22. KPI 迷你趋势线 ── */
+.metric-spark {
+  margin: 4px 0 8px;
+  height: 32px;
+}
+.sparkline {
+  display: block;
+  width: 100%;
+  height: 32px;
+}
+.sparkline.blue {
+  color: var(--blue);
+}
+.sparkline.teal {
+  color: var(--teal);
+}
+.sparkline.green {
+  color: var(--teal);
+}
+.sparkline.amber {
+  color: var(--amber);
+}
+.sparkline.red {
+  color: var(--red);
+}
+.sparkline.purple {
+  color: var(--purple);
+}
+
+/* ── 23. 财务负责人总览 ── */
+.boss-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--rhythm);
+  margin-bottom: var(--rhythm);
+}
+.boss-bento > .boss-grid {
+  display: contents;
+}
+.bento-trend {
+  grid-column: span 7;
+}
+.bento-risk {
+  grid-column: span 5;
+}
+.bento-waterfall {
+  grid-column: span 5;
+}
+.bento-cash {
+  grid-column: span 7;
+}
+.bento-rank-a,
+.bento-rank-b {
+  grid-column: span 6;
+}
+.boss-bento > .boss-grid > .panel.bento-cash {
+  grid-column: span 7 !important;
+}
+
+/* ── 24. 现金流/图表组件 ── */
+.waterfall-bar.blue {
+  background: var(--blue);
+}
+.waterfall-bar.red {
+  background: var(--red);
+}
+.waterfall-bar.amber {
+  background: var(--amber);
+}
+.waterfall-bar.green {
+  background: var(--teal);
+}
+.aging-bar.l1 {
+  background: var(--blue);
+}
+.aging-bar.l2 {
+  background: #60a5fa;
+}
+.aging-bar.l3 {
+  background: var(--amber);
+}
+.aging-bar.l4 {
+  background: var(--red);
+}
+.cf-bar.operating {
+  background: var(--blue);
+}
+.cf-bar.investing {
+  background: var(--amber);
+}
+.cf-bar.financing {
+  background: var(--purple);
+}
+.cashflow-legend .l1 {
+  background: var(--blue);
+}
+.cashflow-legend .l2 {
+  background: var(--amber);
+}
+.cashflow-legend .l3 {
+  background: var(--purple);
+}
+.cf-seg.operating {
+  background: var(--blue);
+}
+.cf-seg.investing {
+  background: var(--amber);
+}
+.cf-seg.financing {
+  background: var(--purple);
+}
+
+/* ── 25. 产品/销售表格 ── */
+.ps-rank-track i {
+  background: var(--blue);
+}
+.ps-rank-track i.green {
+  background: var(--teal);
+}
+.ps-rank-track i.amber {
+  background: var(--amber);
+}
+.ps-donut-legend i,
+.donut-legend i {
+  border-radius: 2px;
+}
+
+/* ── 26. 预算/进度条 ── */
+.progress .warn {
+  background: var(--amber);
+}
+.owner-kpi-rate .progress .warn {
+  background: var(--amber);
+}
+
+/* ── 27. 响应式补强 ── */
+@media (max-width: 1200px) {
+  .metrics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .content {
+    padding: 16px 14px 40px;
+  }
+  .page-header {
+    position: static;
+    background: transparent;
+    backdrop-filter: none;
+    padding: 0;
+    margin: 0 0 16px;
+    border: 0;
+  }
+  .panel:hover,
+  .metric-card:hover {
+    transform: none;
+  }
+  .content > * {
+    animation-duration: 0.15s;
+  }
+  .boss-bento {
+    grid-template-columns: 1fr;
+  }
+  .boss-bento .panel {
+    grid-column: auto !important;
+  }
+}
+
+/* ── 28. 降低动效偏好 ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── 29. 全局覆盖：移除 global.css 中的渐变效果 ── */
+/* 侧边栏渐变 → 纯色 */
+.sidebar {
+  background: #0b1a2f !important;
+}
+/* 品牌 logo 渐变 → 纯色 */
+.brand > i {
+  background: var(--blue) !important;
+  box-shadow: none !important;
+}
+/* 按钮渐变移除 */
+.primary {
+  background: var(--blue) !important;
+}
+/* 关闭按钮渐变背景 */
+.closing-head {
+  background: #1e293b !important;
+}
+.acceptance-lead {
+  background: #1e293b !important;
+}
+.amount-block {
+  background: #f9fafb !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line) !important;
+}
+.amount-block span,
+.amount-block small {
+  color: var(--muted) !important;
+}
+.amount-block strong {
+  color: var(--ink) !important;
+}
+.amount-block.risk-detail {
+  background: #f9fafb !important;
+}
+
+/* 移除 AI 面板紫罗兰渐变 */
+.ai-module-bar {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+}
+.ai-module-btn {
+  background: var(--blue) !important;
+  border-color: var(--blue) !important;
+}
+
+/* 移除 acceptance-lead 渐变 */
+.acceptance-lead {
+  background: #1e293b !important;
+}
+
+/* 移除 workflow 渐变 */
+.workflow .current > i {
+  background: var(--blue) !important;
+}
+
+/* 角色场景卡背景 */
+.role-context {
+  background: #fff !important;
+}
+
+/* ── 30. 聊天 UI 去渐变 ── */
+/* 用户消息头像：渐变 → 纯蓝 */
+.caishu-msg.user .caishu-msg-avatar {
+  background: var(--blue) !important;
+}
+/* AI 消息头像：渐变 → 纯深色 */
+.caishu-msg.assistant .caishu-msg-avatar {
+  background: #1e293b !important;
+}
+/* 发送按钮：渐变 → 纯色 */
+.caishu-chat-send {
+  background: var(--blue) !important;
+}
+.caishu-chat-send:hover {
+  opacity: 1;
+  background: var(--blue-600) !important;
+  transform: none;
+}
+/* 聊天 Tab 下划线：渐变 → 纯色 */
+.caishu-tabs button.active:after {
+  background: var(--blue) !important;
+}
+/* 长账龄警告背景 */
+.long-term-warning {
+  background: #fffbeb !important;
+}
+/* 对账结果确认框 */
+.result-confirm-box {
+  background: var(--teal-50) !important;
+}
+/* 智能采集上传按钮 */
+.capture-upload-btn {
+  background: var(--blue) !important;
+  box-shadow: none !important;
+}
+.capture-upload-btn:hover {
+  background: var(--blue-600) !important;
+  transform: none;
+}
+/* 智能采集步骤圆圈 */
+.capture-step > i {
+  background: var(--blue) !important;
+}
+/* 原始凭证模块上传按钮渐变移除 */
+.sv-doc-num {
+  background: var(--blue-50) !important;
+  color: var(--blue) !important;
+}
+
+/* ── 31. 可访问性增强 ── */
+/* 确保焦点可见（覆盖任何 outline:none） */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue) !important;
+  outline-offset: 2px;
+}
+/* Toast 屏幕阅读器播报 */
+.toast[role="alert"] {
+  aria-live: assertive;
+}
