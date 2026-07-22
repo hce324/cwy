@@ -447,7 +447,7 @@ function CashView({ onDiagnosis, role }) {
     )
   ),
   React.createElement(EChart, { option: {
-    grid: { top: 50, right: 16, bottom: 45, left: 48 },
+    grid: { top: 55, right: 16, bottom: 50, left: 50 },
     tooltip: {
       trigger: "axis",
       backgroundColor: "#fff",
@@ -485,73 +485,93 @@ function CashView({ onDiagnosis, role }) {
     },
     yAxis: {
       type: "value",
+      min: -150,
+      max: 400,
       splitNumber: 5,
       axisLine: { show: false },
       axisTick: { show: false },
       splitLine: { lineStyle: { color: "#f0f2f5", type: "dashed" as const } },
-      axisLabel: { fontSize: 10, color: "#94a3b8" }
+      axisLabel: {
+        fontSize: 10,
+        color: "#94a3b8",
+        formatter: function(v: any) { return v + ""; }
+      }
     },
     series: [
       {
         name: "经营活动",
         type: "bar",
-        stack: "cashflow",
-        barWidth: "40%",
+        barGap: "20%",
+        barCategoryGap: "35%",
         data: [286, 214, 328, 298, 342],
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "#3b82f6" },
+            { offset: 0, color: "#60a5fa" },
             { offset: 1, color: "#246bfd" }
           ]),
           borderRadius: [4, 4, 0, 0]
         },
-        label: { show: false }
+        label: {
+          show: true,
+          position: "top",
+          formatter: "{c}",
+          fontSize: 11,
+          fontWeight: "bold" as any,
+          color: "#246bfd"
+        }
       },
       {
         name: "投资活动",
         type: "bar",
-        stack: "cashflow",
-        barWidth: "40%",
         data: [-68, -92, -54, -38, -86],
         itemStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "#fb923c" },
+            { offset: 0, color: "#fdba74" },
             { offset: 1, color: "#e99a20" }
-          ])
-        },
-        label: { show: false }
-      },
-      {
-        name: "筹资活动",
-        type: "bar",
-        stack: "cashflow",
-        barWidth: "40%",
-        data: [-42, 30, -20, -15, -20],
-        itemStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "#a78bfa" },
-            { offset: 1, color: "#7c3aed" }
           ]),
           borderRadius: [0, 0, 4, 4]
         },
         label: {
           show: true,
-          position: "top" as any,
-          formatter: function(params: any) {
-            const idx = params.dataIndex;
-            const totals = [176, 152, 254, 245, 236];
-            return `{total|+${totals[idx]}万}`;
-          },
-          rich: {
-            total: { fontSize: 12, fontWeight: "bold" as any, color: "#334155" }
+          position: "bottom",
+          formatter: function(p: any) { return p.value + ""; },
+          fontSize: 11,
+          fontWeight: "bold" as any,
+          color: "#e99a20"
+        }
+      },
+      {
+        name: "筹资活动",
+        type: "bar",
+        data: [-42, 30, -20, -15, -20],
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "#c4b5fd" },
+            { offset: 1, color: "#7c3aed" }
+          ]),
+          borderRadius: function(params: any) {
+            const v = params.value;
+            return v >= 0 ? [4, 4, 0, 0] : [0, 0, 4, 4];
           }
+        },
+        label: {
+          show: true,
+          position: function(params: any) {
+            return params.value >= 0 ? "top" : "bottom";
+          },
+          formatter: function(p: any) {
+            return p.value >= 0 ? "+" + p.value : p.value;
+          },
+          fontSize: 11,
+          fontWeight: "bold" as any,
+          color: "#7c3aed"
         }
       }
     ],
     animationEasing: "elasticOut" as any,
     animationDuration: 800,
-    animationDelay: function(idx: number) { return idx * 120; }
-  }, style: { width: "100%", height: 260 } })
+    animationDelay: function(idx: number) { return idx * 100; }
+  }, style: { width: "100%", height: 280 } })
   ), /*#__PURE__*/
   React.createElement("div", { className: "two-columns" }, /*#__PURE__*/React.createElement("article", { className: "panel" }, /*#__PURE__*/React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "资金缺口预测（近1个月）"), /*#__PURE__*/React.createElement("p", null, "基于已确认收付款计划")), /*#__PURE__*/React.createElement(Status, { tone: "red" }, "18日有缺口")), /*#__PURE__*/
   React.createElement("div", { className: "forecast-list" }, [["07-14", "+ ¥68.00万", "客户回款", "green"], ["07-15", "- ¥126.00万", "供应商集中付款", "red"], ["07-18", "- ¥42.00万", "预计资金缺口", "red"], ["07-22", "+ ¥184.00万", "计划回款", "green"], ["07-28", "- ¥86.00万", "月度付款", "red"], ["08-02", "+ ¥126.00万", "大客户回款", "green"], ["08-08", "- ¥52.00万", "税费缴纳", "red"]].map((x) => /*#__PURE__*/React.createElement("div", { key: x[0] }, /*#__PURE__*/React.createElement("time", null, x[0]), /*#__PURE__*/React.createElement("span", null, x[2]), /*#__PURE__*/React.createElement("strong", { className: x[3] }, x[1]))))
