@@ -3567,7 +3567,6 @@ function Home() {
   const workbenchExpanded = useAppStore((s) => s.workbenchExpanded);
   const setWorkbenchExpanded = useAppStore((s) => s.setWorkbenchExpanded);
   const finModuleExpanded = useAppStore((s) => s.finModuleExpanded);
-  const setFinModuleExpanded = useAppStore((s) => s.setFinModuleExpanded);
   const drawer = useAppStore((s) => s.drawer);
   const setDrawer = useAppStore((s) => s.setDrawer);
   const toast = useAppStore((s) => s.toast);
@@ -3582,7 +3581,6 @@ function Home() {
   const setAutoApproveThreshold = useAppStore((s) => s.setAutoApproveThreshold);
   // React 18 并发特性：视图切换放入 transition，保证输入/导航响应顺滑
   const [isPending, startTransition] = useTransition();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const visibleGroups = useMemo(() => {
     const filtered = navGroups.map((group) => ({
       ...group,
@@ -3640,11 +3638,11 @@ function Home() {
   const currentPayment = drawer && drawer.type === "payment" ? payments.find((p) => p.id === drawer.id) : null;
   const pmtNum = currentPayment ? Number(String(currentPayment.amount).replace(/[¥,万]/g, "")) * 10000 : 0;
   const isLargePayment = pmtNum > autoApproveThreshold;
-  return /*#__PURE__*/React.createElement("div", { className: `app-shell ${role === "财务负责人" ? "" : "role-limited"} ${sidebarCollapsed ? "collapsed" : ""}` }, /*#__PURE__*/
-  React.createElement("aside", { className: `sidebar ${sidebarCollapsed ? "collapsed" : ""}` }, /*#__PURE__*/
+  return /*#__PURE__*/React.createElement("div", { className: `app-shell ${role === "财务负责人" ? "" : "role-limited"}` }, /*#__PURE__*/
+  React.createElement("aside", { className: "sidebar" }, /*#__PURE__*/
   React.createElement("div", { className: "brand" }, /*#__PURE__*/React.createElement("i", null, "财"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("strong", null, "财务云"), /*#__PURE__*/React.createElement("small", null, "财务管理协同平台"))), /*#__PURE__*/
   React.createElement(SidebarNav, { groups: visibleGroups, view: view, role: role, expanded: workbenchExpanded, setExpanded: setWorkbenchExpanded, navigate: navigateTo }), /*#__PURE__*/
-  React.createElement("div", { className: "sidebar-foot" }, /*#__PURE__*/React.createElement("button", { className: "sidebar-collapse-btn", onClick: () => setSidebarCollapsed((v) => !v), title: sidebarCollapsed ? "展开侧边栏" : "收起侧边栏" }, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "chevron-down", size: 15, className: sidebarCollapsed ? "rot-right" : "rot-left" })), /*#__PURE__*/React.createElement("span", null, sidebarCollapsed ? "展开" : "收起菜单")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "help", size: 15 })), /*#__PURE__*/React.createElement("span", null, "帮助与反馈")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "settings", size: 15 })), /*#__PURE__*/React.createElement("span", null, "系统设置")))
+  React.createElement("div", { className: "sidebar-foot" }, /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "help", size: 15 })), /*#__PURE__*/React.createElement("span", null, "帮助与反馈")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "settings", size: 15 })), /*#__PURE__*/React.createElement("span", null, "系统设置")))
   ), /*#__PURE__*/
   React.createElement("main", { id: "main-content" }, /*#__PURE__*/
   React.createElement("header", { className: "topbar" }, /*#__PURE__*/React.createElement("div", { className: "breadcrumb" }, /*#__PURE__*/React.createElement("span", null, "亿东商贸有限公司"), /*#__PURE__*/React.createElement("b", null, "/"), /*#__PURE__*/React.createElement("strong", null, currentLabel), presentationMode && /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "汇报模式")), /*#__PURE__*/React.createElement("div", { className: "top-actions" }, /*#__PURE__*/React.createElement("button", { className: `presentation-toggle ${presentationMode ? 'active' : ''}`, onClick: togglePresentation }, presentationMode ? '退出汇报模式' : '进入汇报模式'), /*#__PURE__*/React.createElement("button", { className: "date-pill" }, "数据日期：2026-07-13⌄"), /*#__PURE__*/React.createElement("button", { className: "icon-btn", "aria-label": "搜索" }, React.createElement(Icon, { name: "search", size: 17 })), /*#__PURE__*/React.createElement("button", { className: "icon-btn notification", "aria-label": `通知: ${risks.length}条未读` }, React.createElement(Icon, { name: "bell", size: 17 }), /*#__PURE__*/React.createElement("i", { "aria-hidden": "true" }, risks.length)), /*#__PURE__*/React.createElement("div", { className: "role-switch" }, /*#__PURE__*/React.createElement("i", { className: "avatar" }, role === '财务负责人' ? '林' : role === '财务专员' ? '财' : role === '出纳' ? '出' : role === 'HR负责人' ? 'HR' : 'HR'), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("small", null, "模拟登录角色"), /*#__PURE__*/React.createElement("select", { value: role, onChange: (e) => changeRole(e.target.value) }, /*#__PURE__*/React.createElement("option", null, "财务负责人"), /*#__PURE__*/React.createElement("option", null, "财务专员"), /*#__PURE__*/React.createElement("option", null, "出纳"), /*#__PURE__*/React.createElement("option", null, "HR负责人"), /*#__PURE__*/React.createElement("option", null, "HR专员")))))), /*#__PURE__*/
