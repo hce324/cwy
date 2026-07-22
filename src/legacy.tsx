@@ -8,6 +8,7 @@ import ReactDOM from 'react-dom/client';
 import { useAppStore } from './store';
 import { CaishuViewLazy } from './lazyViews';
 import { EChart } from './charts/EChart';
+import * as echarts from 'echarts/core';
 import { buildDonut, buildLineArea } from './charts/options';
 import { Icon } from './components/icons';
 
@@ -292,7 +293,90 @@ function BossOverview({ navigate }) {
         ),
         /* 图例 */ h("div", { className: "boss-trend-legend" }, h("span", null, h("i"), "确认收入"), h("span", null, h("i", { className: "profit" }), "净利润"))
       )),
-      h("article", { className: "panel bento-waterfall" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "利润结构瀑布"), h("p", null, "确认收入到净利润的主要影响因素")), h("button", { className: "text-btn", onClick: () => navigate("inventory") }, "利润分析 →")), h("div", { className: "boss-waterfall" }, [["确认收入","¥1,268万",100,""],["商品成本","-¥761万",60,"cost"],["平台佣金","-¥92万",35,"loss"],["投流营销","-¥76万",30,"loss"],["物流售后","-¥38万",17,"cost"],["净利润","¥215万",34,"result"]].map((x) => h("div", { key: x[0] }, h("strong", null, x[1]), h("i", { className: x[3], style: { height: `${x[2]*1.55}px` } }), h("span", null, x[0])))), h("p", { className: "boss-note" }, "默认展示本期，点击可下钻业务、成本和费用归因。"))),
+      /* ── 利润结构瀑布图（ECharts）── */
+      h("article", { className: "panel bento-waterfall" },
+        h("div", { className: "panel-title" },
+          h("div", null, h("h2", null, "利润结构瀑布"), h("p", null, "确认收入到净利润的主要影响因素")),
+          h("button", { className: "text-btn", onClick: () => navigate("inventory") }, "利润分析 →")
+        ),
+        h(EChart, {
+          option: {
+            tooltip: {
+              trigger: 'axis',
+              axisPointer: { type: 'shadow' },
+              formatter: function(params: any) {
+                const p = Array.isArray(params) ? params[0] : params;
+                const idx = p?.dataIndex ?? 0;
+                const labels = ['确认收入','商品成本','平台佣金','投流营销','物流售后','净利润'];
+                const vals = [1268,-761,-92,-76,-38,215];
+                const v = vals[idx];
+                return `<b>${labels[idx]}</b><br/>金额：<span style="font-weight:700;color:${v>=0?'#246bfd':'#e74c3c'}">${v>0?'+':''}${v}万</span>`;
+              }
+            },
+            grid: { top: 20, right: 20, bottom: 40, left: 80 },
+            xAxis: {
+              type: 'category',
+              data: ['确认收入', '商品成本', '平台佣金', '投流营销', '物流售后', '净利润'],
+              axisLine: { show: false },
+              axisTick: { show: false },
+              axisLabel: { color: '#6b7a8c', fontSize: 11, interval: 0 }
+            },
+            yAxis: {
+              type: 'value',
+              splitLine: { lineStyle: { color: '#f0f2f5', type: 'dashed' } },
+              axisLabel: { color: '#94a3b8', fontSize: 10, formatter: '{value}' }
+            },
+            series: [
+              /* 隐藏的基准柱（支撑瀑布图的底部） */
+              {
+                name: '基准',
+                type: 'bar',
+                stack: 'waterfall',
+                barWidth: '48%',
+                itemStyle: { color: 'transparent' },
+                data: [0, 507, 415, 339, 301, 301]
+              },
+              /* 可见数值柱 — 按类型着色 */
+              {
+                name: '金额',
+                type: 'bar',
+                stack: 'waterfall',
+                barWidth: '48%',
+                label: {
+                  show: true,
+                  position: 'top',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: '#304057',
+                  formatter: function(p: any) {
+                    const v = p.value as number;
+                    return v >= 0 ? `+${v}万` : `${v}万`;
+                  }
+                },
+                itemStyle: {
+                  borderRadius: [4, 4, 0, 0],
+                  color: function(params: any) {
+                    const colors = ['#246bfd','#f59e0b','#ef4444','#ef4444','#f59e0b','#10a88a'];
+                    return colors[params.dataIndex] || '#246bfd';
+                  }
+                },
+                data: [
+                  { value: 1268, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset:0,color:'#3b82f6'},{offset:1,color:'#246bfd'}]) } },
+                  { value: -761, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset:0,color:'#fbbf24'},{offset:1,color:'#f59e0b'}]) } },
+                  { value: -92,  itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset:0,color:'#f87171'},{offset:1,color:'#ef4444'}]) } },
+                  { value: -76,  itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset:0,color:'#f87171'},{offset:1,color:'#ef4444'}]) } },
+                  { value: -38,  itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset:0,color:'#fbbf24'},{offset:1,color:'#f59e0b'}]) } },
+                  { value: 215,  itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset:0,color:'#34d399'},{offset:1,color:'#10a88a'}]) } }
+                ]
+              }
+            ],
+            animationDuration: 800,
+            animationEasing: 'elasticOut'
+          },
+          style: { height: 280, width: '100%' }
+        }),
+        h("p", { className: "boss-note" }, "默认展示本期，点击可下钻业务、成本和费用归因。")
+      ),
     h("section", { className: "boss-grid" },
       h("article", { className: "panel bento-cash" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "现金余额及30天预测"), h("p", null, "现金余额实绩与未来资金安全线")), h("button", { className: "text-btn", onClick: () => navigate("cash") }, "现金管理 →")), h("div", { className: "boss-cash-summary" }, [["期初现金","¥788.30万"],["本期流入","¥428.60万"],["本期流出","¥374.24万"],["期末可用现金","¥842.66万"]].map((x) => h("div", { key: x[0] }, h("small", null, x[0]), h("strong", null, x[1])))), h("div", { className: "cash-chart" }, [76,80,73,84,78,88,81,70,62,48,54,58].map((v,i) => h("div", { className: "bar-pair", key: i }, h("i", { style: { height: `${v}%`, background: i > 7 ? "#e99a20" : "#10a88a" } }), h("small", null, i === 0 ? "实绩" : i === 8 ? "预测" : ""))), h("div", { className: "forecast-line" }, h("span", null, "安全线 ¥600万"))), h("p", { className: "boss-note" }, "07-18预计最低点低于安全余额 ¥42.00万，建议优先锁定回款或调整付款计划。"))),
       h("article", { className: "panel bento-risk" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "经营风险 / 异常 Top 5"), h("p", null, "仅展示需要决策或关注的事项")), h(Status, { tone: "red" }, "5项")), h("div", { className: "boss-risk-list" }, riskItems.map((x) => h("button", { className: `boss-risk ${x[3]}`, key: x[0], onClick: () => navigate(x[2]) }, h("i", null, "!"), h("span", null, h("strong", null, x[0]), h("small", null, x[1])), h("b", null, "查看详情 →"))))),

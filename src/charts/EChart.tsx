@@ -1,11 +1,11 @@
 import React, { useRef, useEffect } from 'react';
 // 按需引入：仅注册用到的 chart 类型与组件，替代全量 `import * as echarts from 'echarts'`
 import * as echarts from 'echarts/core';
-import { PieChart, LineChart } from 'echarts/charts';
-import { TitleComponent, TooltipComponent, GridComponent } from 'echarts/components';
+import { PieChart, LineChart, BarChart } from 'echarts/charts';
+import { TitleComponent, TooltipComponent, GridComponent, LegendComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 
-echarts.use([PieChart, LineChart, TitleComponent, TooltipComponent, GridComponent, CanvasRenderer]);
+echarts.use([PieChart, LineChart, BarChart, TitleComponent, TooltipComponent, GridComponent, LegendComponent, CanvasRenderer]);
 
 export type { ECharts } from 'echarts/core';
 
