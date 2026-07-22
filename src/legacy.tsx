@@ -435,24 +435,123 @@ function CashView({ onDiagnosis, role }) {
   React.createElement(EChart, { option: buildLineArea([{ label: "2月", value: 682 }, { label: "3月", value: 714 }, { label: "4月", value: 658 }, { label: "5月", value: 786 }, { label: "6月", value: 818 }, { label: "7月", value: 843 }]), style: { width: "100%", height: 200 } })
   )
   ), /*#__PURE__*/
-  React.createElement("article", { className: "panel" }, /*#__PURE__*/
-  React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "现金流结构分析"), /*#__PURE__*/React.createElement("p", null, "经营 / 投资 / 筹资 现金流分布（堆积柱状图）")), /*#__PURE__*/React.createElement("div", { style: { display: 'flex', gap: 8, alignItems: 'center' } }, /*#__PURE__*/React.createElement(Status, { tone: "teal" }, "单位：万元"), /*#__PURE__*/React.createElement(Status, { tone: "blue" }, "本月净流 +¥54.36万"))), /*#__PURE__*/
-  React.createElement("div", { className: "cashflow-stack-chart" }, /*#__PURE__*/
-  React.createElement("div", { className: "cf-stack-grid" },
-  [["3月", 2860, -680, -420, 1760], ["4月", 2140, -920, 300, 1520], ["5月", 3280, -540, -200, 2540], ["6月", 2980, -380, -150, 2450], ["7月", 3420, -860, -200, 2360]].map((r, i) => /*#__PURE__*/
-  React.createElement("div", { className: "cf-stack-col", key: i }, /*#__PURE__*/
-  React.createElement("div", { className: "cf-stack-total" }, /*#__PURE__*/React.createElement("strong", null, "+", r[4] / 10, "万")), /*#__PURE__*/
-  React.createElement("div", { className: "cf-stack-bar" }, /*#__PURE__*/
-  React.createElement("div", { className: "cf-seg operating", style: { height: `${r[1] / 36}px` }, title: `经营 +${r[1] / 10}万` }), /*#__PURE__*/
-  React.createElement("div", { className: "cf-seg investing", style: { height: `${Math.abs(r[2]) / 36}px` }, title: `投资 ${r[2] / 10}万` }), /*#__PURE__*/
-  React.createElement("div", { className: "cf-seg financing", style: { height: `${Math.abs(r[3]) / 36}px` }, title: `筹资 ${r[3] / 10}万` })
-  ), /*#__PURE__*/
-  React.createElement("span", null, r[0])
-  )
-  )
-  ), /*#__PURE__*/
-  React.createElement("div", { className: "cashflow-legend" }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", { className: "l1" }), "经营活动"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", { className: "l2" }), "投资活动"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", { className: "l3" }), "筹资活动"))
-  )
+  React.createElement("article", { className: "panel" },
+  React.createElement("div", { className: "panel-title" },
+    React.createElement("div", null,
+      React.createElement("h2", null, "现金流结构分析"),
+      React.createElement("p", null, "经营 / 投资 / 筹资 现金流分布（堆叠柱状图）")
+    ),
+    React.createElement("div", { style: { display: 'flex', gap: 8, alignItems: 'center' } },
+      React.createElement(Status, { tone: "teal" }, "单位：万元"),
+      React.createElement(Status, { tone: "blue" }, "本月净流 +¥54.36万")
+    )
+  ),
+  h(EChart, { option: {
+    grid: { top: 50, right: 16, bottom: 45, left: 48 },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: "#fff",
+      borderColor: "#e8ecf1",
+      borderWidth: 1,
+      textStyle: { color: "#334155", fontSize: 12 },
+      axisPointer: { type: "shadow", shadowStyle: { color: "rgba(0,0,0,.04)" } },
+      formatter: function(params: any[]) {
+        let total = 0;
+        let s = `<b>${params[0].name}</b>`;
+        params.forEach((p: any) => {
+          const v = p.value;
+          const sign = v >= 0 ? "+" : "";
+          s += `<br/><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.color};margin-right:6px"></span>${p.seriesName}：<span style="font-weight:700;color:${v>=0?'#10a88a':'#ef4444'}">${sign}${v}万</span>`;
+          total += v;
+        });
+        s += `<br/><hr style="margin:4px 0;border-color:#eee"/><b>净现金流：<span style="color:${total>=0?'#10a88a':'#ef4444'}">${total>=0?'+':''}${total}万</span></b>`;
+        return s;
+      }
+    },
+    legend: {
+      bottom: 0,
+      itemWidth: 12,
+      itemHeight: 12,
+      itemGap: 24,
+      textStyle: { fontSize: 12, color: "#64748b" },
+      data: ["经营活动", "投资活动", "筹资活动"]
+    },
+    xAxis: {
+      type: "category",
+      data: ["3月","4月","5月","6月","7月"],
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { fontSize: 11, color: "#8e99a8" }
+    },
+    yAxis: {
+      type: "value",
+      splitNumber: 5,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      splitLine: { lineStyle: { color: "#f0f2f5", type: "dashed" as const } },
+      axisLabel: { fontSize: 10, color: "#94a3b8" }
+    },
+    series: [
+      {
+        name: "经营活动",
+        type: "bar",
+        stack: "cashflow",
+        barWidth: "40%",
+        data: [286, 214, 328, 298, 342],
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "#3b82f6" },
+            { offset: 1, color: "#246bfd" }
+          ]),
+          borderRadius: [4, 4, 0, 0]
+        },
+        label: { show: false }
+      },
+      {
+        name: "投资活动",
+        type: "bar",
+        stack: "cashflow",
+        barWidth: "40%",
+        data: [-68, -92, -54, -38, -86],
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "#fb923c" },
+            { offset: 1, color: "#e99a20" }
+          ])
+        },
+        label: { show: false }
+      },
+      {
+        name: "筹资活动",
+        type: "bar",
+        stack: "cashflow",
+        barWidth: "40%",
+        data: [-42, 30, -20, -15, -20],
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: "#a78bfa" },
+            { offset: 1, color: "#7c3aed" }
+          ]),
+          borderRadius: [0, 0, 4, 4]
+        },
+        label: {
+          show: true,
+          position: "top" as any,
+          formatter: function(params: any) {
+            const idx = params.dataIndex;
+            const totals = [176, 152, 254, 245, 236];
+            return `{total|+${totals[idx]}万}`;
+          },
+          rich: {
+            total: { fontSize: 12, fontWeight: "bold" as any, color: "#334155" }
+          }
+        }
+      }
+    ],
+    animationEasing: "elasticOut" as any,
+    animationDuration: 800,
+    animationDelay: function(idx: number) { return idx * 120; }
+  }, style: { width: "100%", height: 260 } })
   ), /*#__PURE__*/
   React.createElement("div", { className: "two-columns" }, /*#__PURE__*/React.createElement("article", { className: "panel" }, /*#__PURE__*/React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "资金缺口预测（近1个月）"), /*#__PURE__*/React.createElement("p", null, "基于已确认收付款计划")), /*#__PURE__*/React.createElement(Status, { tone: "red" }, "18日有缺口")), /*#__PURE__*/
   React.createElement("div", { className: "forecast-list" }, [["07-14", "+ ¥68.00万", "客户回款", "green"], ["07-15", "- ¥126.00万", "供应商集中付款", "red"], ["07-18", "- ¥42.00万", "预计资金缺口", "red"], ["07-22", "+ ¥184.00万", "计划回款", "green"], ["07-28", "- ¥86.00万", "月度付款", "red"], ["08-02", "+ ¥126.00万", "大客户回款", "green"], ["08-08", "- ¥52.00万", "税费缴纳", "red"]].map((x) => /*#__PURE__*/React.createElement("div", { key: x[0] }, /*#__PURE__*/React.createElement("time", null, x[0]), /*#__PURE__*/React.createElement("span", null, x[2]), /*#__PURE__*/React.createElement("strong", { className: x[3] }, x[1]))))
