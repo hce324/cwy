@@ -446,7 +446,7 @@ function CashView({ onDiagnosis, role }) {
       React.createElement(Status, { tone: "blue" }, "本月净流 +¥54.36万")
     )
   ),
-  h(EChart, { option: {
+  React.createElement(EChart, { option: {
     grid: { top: 50, right: 16, bottom: 45, left: 48 },
     tooltip: {
       trigger: "axis",
