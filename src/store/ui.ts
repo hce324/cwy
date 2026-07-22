@@ -24,5 +24,8 @@ export const createUISlice: StateCreator<AppState, [], [], UISlice> = (set, get)
   setToast: makeSetter<string>(set, get, 'toast'),
 
   aiFloatOpen: false,
-  setAiFloatOpen: makeSetter<boolean>(set, get, 'aiFloatOpen')
+  setAiFloatOpen: makeSetter<boolean>(set, get, 'aiFloatOpen'),
+
+  hrModuleExpanded: true,
+  setHrModuleExpanded: makeSetter<boolean>(set, get, 'hrModuleExpanded')
 });

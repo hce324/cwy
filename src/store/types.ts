@@ -5,7 +5,7 @@ import type { StoreApi } from 'zustand';
 // 同时支持「值」与「(prev)=>next」的 setter 签名，兼容从 useState 机械迁移的调用点
 export type Setter<T> = (v: T | ((prev: T) => T)) => void;
 
-export type Role = '财务负责人' | '财务专员' | '出纳';
+export type Role = '财务负责人' | '财务专员' | '出纳' | 'HR负责人' | 'HR专员';
 
 export type DrawerState =
   | null
@@ -40,6 +40,8 @@ export interface UISlice {
   setToast: Setter<string>;
   aiFloatOpen: boolean;
   setAiFloatOpen: Setter<boolean>;
+  hrModuleExpanded: boolean;
+  setHrModuleExpanded: Setter<boolean>;
 }
 
 // ── 数据切片：业务领域数据 ──

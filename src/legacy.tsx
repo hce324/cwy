@@ -41,6 +41,15 @@ const navGroups = [
   { id: "risk", icon: "alert", label: "风险与异常", count: 13 },
   { id: "import", icon: "upload", label: "数据导入" }]
 },
+{ label: "HR管理", items: [
+  { id: "hr-overview", icon: "users", label: "HR总览" },
+  { id: "hr-org", icon: "org-chart", label: "组织架构" },
+  { id: "hr-staff", icon: "user-list", label: "员工花名册", count: 121 },
+  { id: "hr-attendance", icon: "calendar", label: "考勤管理" },
+  { id: "hr-payroll", icon: "salary", label: "薪酬管理" },
+  { id: "hr-recruit", icon: "briefcase-plus", label: "招聘管理", count: 8 },
+  { id: "hr-perf", icon: "star", label: "绩效管理" }]
+},
 { label: "方案与验收", items: [
   { id: "blueprint", icon: "users", label: "角色与流程" },
   { id: "data", icon: "database", label: "数据需求" },
@@ -49,18 +58,22 @@ const navGroups = [
 
 
 const roleScene = {
+  HR负责人: { focus: "管组织、控编制、看人效", tasks: "查看人员结构与人效指标，审批薪酬预算，统筹招聘与绩效", entry: "hr-overview" },
+  HR专员: { focus: "管花名册、录考勤、跟招聘", tasks: "维护员工档案，统计考勤，跟进候选人面试与入职流程", entry: "hr-staff" },
   财务负责人: { focus: "看全局、管风险、做审批", tasks: "查看资金与经营风险，审批大额付款，复核会计报表与异常闭环", entry: "risk" },
   财务专员: { focus: "核数据、催回款、推月结", tasks: "维护应收台账，记录催收，完成凭证、对账和月结任务", entry: "receivable" },
   出纳: { focus: "管账户、办收付、做对账", tasks: "导入银行流水，执行已审批付款，登记回款并上传回单", entry: "cash" }
 };
 
 const roleAccess = {
+  HR负责人: ["hr-overview", "hr-org", "hr-staff", "hr-attendance", "hr-payroll", "hr-recruit", "hr-perf"],
+  HR专员: ["hr-overview", "hr-staff", "hr-attendance", "hr-recruit"],
   财务负责人: ["workbench", "overview", "cash", "receivable", "payable", "inventory", "budget", "profit", "risk"],
   财务专员: ["workbench", "receivable", "closing", "profit", "import"],
   出纳: ["workbench", "cash", "import"]
 };
 
-const roleHome = { 财务负责人: "workbench", 财务专员: "workbench", 出纳: "workbench" };
+const roleHome = { 财务负责人: "workbench", 财务专员: "workbench", 出纳: "workbench", HR负责人: "hr-overview", HR专员: "hr-overview" };
 
 const workbenchSubnav = [
   { id: "workbench", label: "工作台首页", roles: ["财务负责人", "财务专员", "出纳"] },
@@ -2664,7 +2677,11 @@ function CaishuView() {
 
 
 // ───────── 财枢 AI 助手 聊天组件 ─────────
-const CAISHU_SYSTEM_PROMPT = `你是企业老板专属的财务驾驶舱 AI 助手，名为「财枢」。
+// ───────── 模块感知系统提示词 ─────────
+// 根据不同模块返回对应的 AI 系统提示词，方便后续扩展新业务模块
+const MODULE_SYSTEM_PROMPTS = {
+  // 财务模块（默认）—— 财枢：老板视角的财务驾驶舱
+  finance: `你是企业老板专属的财务驾驶舱 AI 助手，名为「财枢」。
 你的核心使命：把冰冷的财务数据转化为老板听得懂、用得上的经营洞察。
 
 【角色定位】
@@ -2687,9 +2704,65 @@ const CAISHU_SYSTEM_PROMPT = `你是企业老板专属的财务驾驶舱 AI 助�
 平台：财务云 - 财务管理协同平台
 当前公司：澜川数字科技有限公司
 数据日期：2026-07-13
-可用模块：财务总览、资金管理、应收管理、应付与付款、产销管理、预算执行、利润管理、月结任务、风险与异常、数据导入`;
+可用模块：财务总览、资金管理、应收管理、应付与付款、产销管理、预算执行、利润管理、月结任务、风险与异常、数据导入`,
 
-function CaishuChat({ compact, onSwitchTab }) {
+  // 人力资源管理模块 —— 人枢：全生命周期人力资本管理
+  hr: `你是企业人力资源管理 AI 助手，名为「人枢」。
+你的核心使命：用数据驱动人力决策，覆盖员工全生命周期管理。
+
+【角色定位】
+你是CEO和HR负责人的战略级人力参谋，不是普通的HR办事员。
+
+【回答规则】
+1. 涉及人数/编制/离职率时，直接给数字和环比变化
+2. 薪资数据以匿名统计口径呈现，绝不泄露个人薪酬
+3. 人效指标（人均营收/人均利润/人力成本率）默认按月/季度呈现
+4. 招聘数据标出瓶颈环节（简历筛选/面试/录用哪个阶段流失最多）
+5. 组织架构变动用文字描述，复杂结构给层级列表
+6. 数据缺失时明确说"该数据尚未录入系统"
+7. 忌套话，直接说结论、原因、建议
+
+【知识领域】
+精通组织架构设计、人才盘点、薪酬与激励、招聘管理、绩效管理（KPI/OKR）、培训与发展、员工关系、劳动法规基础、人效分析与人力成本管控。
+
+【当前系统上下文】
+平台：财务云 - 企业管理协同平台
+当前公司：澜川数字科技有限公司
+数据日期：2026-07-22
+HR模块：HR总览、组织架构、员工花名册、考勤管理、薪酬管理、招聘管理、绩效管理`,
+
+  // 后续新模块在此追加，例如：
+  // supply_chain: `你是供应链管理 AI 助手...`,
+  // crm: `你是客户关系管理 AI 助手...`,
+};
+
+// 模块元信息（悬浮窗标题/副标题）
+const MODULE_META = {
+  finance: { name: "财枢 · 财务AI", subtitle: "老板的专属财务参谋", emptyTitle: "财枢 · 财务AI助手" },
+  hr: { name: "人枢 · 人力AI", subtitle: "人力资源管理助手", emptyTitle: "人枢 · 人力AI助手" },
+  // 后续模块示例：
+  // supply_chain: { name: "链枢 · 供应链AI", subtitle: "供应链智能协同助手", emptyTitle: "链枢 · 供应链AI助手" },
+};
+
+// 视图ID到模块的映射，方便后续跨模块路由
+const VIEW_TO_MODULE = {
+  overview: "finance", workbench: "finance",
+  cash: "finance", receivable: "finance", payable: "finance",
+  inventory: "finance", budget: "finance", profit: "finance",
+  closing: "finance", risk: "finance", import: "finance",
+  // HR 模块
+  "hr-overview": "hr", "hr-org": "hr", "hr-staff": "hr",
+  "hr-attendance": "hr", "hr-payroll": "hr", "hr-recruit": "hr", "hr-perf": "hr",
+  // 后续模块示例：
+  // "supply-dashboard": "supply_chain",
+};
+
+function getSystemPrompt(view) {
+  const module = VIEW_TO_MODULE[view] || "finance";
+  return MODULE_SYSTEM_PROMPTS[module] || MODULE_SYSTEM_PROMPTS.finance;
+}
+
+function CaishuChat({ compact, onSwitchTab, module }) {
   const CHAT_KEY = "caishu_history_v1";
   const [msgs, setMsgs] = React.useState(() => {
     try {
@@ -2749,7 +2822,7 @@ function CaishuChat({ compact, onSwitchTab }) {
     try {
       const dataCtx = extractDataContext();
       const messages = [
-        { role: "system", content: CAISHU_SYSTEM_PROMPT + (dataCtx ? "\n\n【当前页面实时数据】\n" + dataCtx : "") },
+        { role: "system", content: getSystemPrompt(module) + (dataCtx ? "\n\n【当前页面实时数据】\n" + dataCtx : "") },
       ];
       // Keep last 10 messages for context
       const recent = [...msgs.slice(-10), userMsg];
@@ -2806,7 +2879,7 @@ function CaishuChat({ compact, onSwitchTab }) {
     msgs.length === 0
       ? React.createElement("div", { className: "caishu-chat-empty" },
           React.createElement("i", null, "✦"),
-          React.createElement("strong", null, "财枢 · 财务AI助手"),
+          React.createElement("strong", null, (MODULE_META[VIEW_TO_MODULE[module] || "finance"] || MODULE_META.finance).emptyTitle),
           React.createElement("p", null, "我可以帮您分析经营数据、监控风险指标、解答财务问题。试试问我："),
           React.createElement("div", { className: "quick-asks" },
             ...quickAsks.map((q, i) => React.createElement("button", { key: i, onClick: () => { setInput(q); setTimeout(send, 100); } }, q))
@@ -2849,25 +2922,19 @@ function CaishuChat({ compact, onSwitchTab }) {
 }
 
 
-function AIFloatingCenter({ open, onToggle, onOpenDrawer, badge }) {
-  const [tab, setTab] = React.useState("diagnosis");
+function AIFloatingCenter({ open, onToggle, badge }) {
+  const view = useAppStore(s => s.view);
   return /*#__PURE__*/React.createElement(React.Fragment, null,
     open && /*#__PURE__*/React.createElement("div", { className: "ai-float-panel" },
       /*#__PURE__*/React.createElement("div", { className: "ai-float-head" },
         /*#__PURE__*/React.createElement("div", { className: "ai-float-title" },
           /*#__PURE__*/React.createElement("i", { className: "ai-banner-icon" }, React.createElement(Icon, { name: "sparkles", size: 16 })),
-          /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, tab === "diagnosis" ? "AI 诊断中心" : "财枢智能问答"), /*#__PURE__*/React.createElement("small", null, tab === "diagnosis" ? "6 个模块智能分析" : "老板的专属财务参谋"))
+          /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, (MODULE_META[VIEW_TO_MODULE[view] || "finance"] || MODULE_META.finance).name), /*#__PURE__*/React.createElement("small", null, (MODULE_META[VIEW_TO_MODULE[view] || "finance"] || MODULE_META.finance).subtitle))
         ),
         /*#__PURE__*/React.createElement("button", { className: "ai-float-close", onClick: onToggle }, "×")
       ),
-      /*#__PURE__*/React.createElement("div", { className: "caishu-tabs" },
-        /*#__PURE__*/React.createElement("button", { className: tab === "diagnosis" ? "active" : "", onClick: () => setTab("diagnosis") }, "AI 诊断"),
-        /*#__PURE__*/React.createElement("button", { className: tab === "chat" ? "active" : "", onClick: () => setTab("chat") }, "财枢问答")
-      ),
       /*#__PURE__*/React.createElement("div", { className: "ai-float-body" },
-        tab === "diagnosis"
-          ? /*#__PURE__*/React.createElement(DiagnosisView, { onOpenDrawer: onOpenDrawer })
-          : /*#__PURE__*/React.createElement(CaishuChat, { compact: true })
+        /*#__PURE__*/React.createElement(CaishuChat, { compact: true, module: view })
       )
     ),
     /*#__PURE__*/React.createElement("button", { className: `ai-float-fab ${open ? "active" : ""}`, onClick: onToggle },
@@ -2881,6 +2948,608 @@ function AIFloatingCenter({ open, onToggle, onOpenDrawer, badge }) {
 function SidebarNav({ groups, view, role, expanded, setExpanded, navigate }) {
   const subItems = workbenchSubnav.filter((item) => item.roles.includes(role));
   return /*#__PURE__*/React.createElement("nav", null, groups.map((group) => /*#__PURE__*/React.createElement("div", { className: `nav-group ${group.label === "AI分析" ? "ai-nav-group" : ""}`, key: group.label }, /*#__PURE__*/React.createElement("p", null, group.label), group.items.map((item) => item.id === "workbench" ? /*#__PURE__*/React.createElement(React.Fragment, { key: item.id }, /*#__PURE__*/React.createElement("button", { className: `workbench-parent ${view === "workbench" || view.startsWith("hz-") ? "active" : ""} ${expanded ? "open" : ""}`, onClick: () => {setExpanded((value) => !value);navigate("workbench");} }, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: item.icon, size: 15 })), /*#__PURE__*/React.createElement("span", null, item.label), /*#__PURE__*/React.createElement("b", null, "⌄")), expanded && /*#__PURE__*/React.createElement("div", { className: "workbench-subnav" }, subItems.map((sub) => /*#__PURE__*/React.createElement("button", { key: sub.id, className: view === sub.id ? "active" : "", onClick: () => navigate(sub.id) }, sub.label)))) : /*#__PURE__*/React.createElement("button", { key: item.id, className: `${view === item.id ? 'active' : ''} ${item.highlight ? 'ai-highlight' : ''}`, onClick: () => navigate(item.id) }, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: item.icon, size: 15 })), /*#__PURE__*/React.createElement("span", null, item.label), item.count && /*#__PURE__*/React.createElement("b", null, item.count))))));
+}
+
+// ============================================================
+// HR 模块组件
+// ============================================================
+
+// --- HR 共享常量 & 数据 ---
+const HR_DEPARTMENTS = [
+  { id: "tech", name: "技术部", head: "张明远", headcount: 38, color: "#1677ff" },
+  { id: "product", name: "产品部", head: "林若溪", headcount: 16, color: "#52c41a" },
+  { id: "marketing", name: "市场部", head: "陈思宇", headcount: 22, color: "#fa8c16" },
+  { id: "sales", name: "销售部", head: "王建国", headcount: 25, color: "#eb2f96" },
+  { id: "finance", name: "财务部", head: "赵雅琴", headcount: 8, color: "#722ed1" },
+  { id: "hr_admin", name: "人事行政部", head: "周雨婷", headcount: 12, color: "#13c2c2" }
+];
+
+// 模拟 121 名员工花名册（精简版——实际使用时替换为真实数据接口）
+const HR_MOCK_STAFF = (() => {
+  const deptMap = { tech: "技术部", product: "产品部", marketing: "市场部", sales: "销售部", finance: "财务部", hr_admin: "人事行政部" };
+  const positions = {
+    tech: ["高级工程师", "架构师", "工程师", "前端工程师", "后端工程师", "测试工程师", "DevOps工程师", "技术经理"],
+    product: ["产品总监", "高级产品经理", "产品经理", "产品助理", "UX设计师"],
+    marketing: ["市场总监", "品牌经理", "渠道经理", "新媒体运营", "活动策划", "公关专员"],
+    sales: ["销售总监", "大客户经理", "销售代表", "区域经理", "商务拓展", "销售助理"],
+    finance: ["财务总监", "会计", "出纳", "财务分析师", "审计专员"],
+    hr_admin: ["HR总监", "招聘专员", "培训专员", "薪酬专员", "行政主管", "前台"]
+  };
+  const names = {
+    tech: ["张明远","李明","王磊","陈静","刘洋","赵敏","周强","吴芳","郑伟","孙丽","钱宏","冯超","蒋洁","韩旭","曹睿","魏斌","许悦","何俊","吕萍","施杰","张涛","林木","郑峰","陈曦","王鑫","肖明","邓超","彭飞","薛亮","贾薇","胡凯","余浩","田雨","阎川","邵辉","孟琳","苏阳","潘岳"],
+    product: ["林若溪","沈怡","徐海","崔楠","任博","萧琳","程昊","卢颖","蔡辉","戴晴","康震","童蕾","戈鹏","辛然","孔明","戚悦"],
+    marketing: ["陈思宇","宋琪","董磊","殷静","范舟","方圆","石凯","叶璇","顾峰","侯敏","万钧","段莹","焦鹏","谷雨","车旭","鲍薇","包骏","费琳","卜辉","龙涛","盛芳","柯岩"],
+    sales: ["王建国","丁敏","赖勇","邢蕊","莫凡","聂超","屠浩","屈华","邹阳","纪琳","姚磊","苗鹏","熊芳","康震","廖波","舒婷","曾凡","贺敏","倪凯","夏颖","窦飞","冷悦","阳磊","符彬","詹娜"],
+    finance: ["赵雅琴","钱进","孙敏","李芳","周琳","吴鑫","郑磊","王强"],
+    hr_admin: ["周雨婷","吴瑶","郑鹏","王琳","赵勇","李婷","孙伟","钱丽","陈刚","张敏","刘涛","黄静"]
+  };
+  let id = 1;
+  const staff = [];
+  for (const [deptKey, deptName] of Object.entries(deptMap)) {
+    const count = names[deptKey].length;
+    for (let i = 0; i < count; i++) {
+      const year = 2023 + Math.floor(Math.random() * 4);
+      const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+      const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+      staff.push({
+        id: id,
+        code: "LC" + String(1000 + id),
+        name: names[deptKey][i],
+        department: deptName,
+        position: positions[deptKey][i % positions[deptKey].length],
+        entryDate: year + "-" + month + "-" + day,
+        status: Math.random() > 0.97 ? "离职" : "在职"
+      });
+      id++;
+    }
+  }
+  return staff;
+})();
+
+const HR_ATTENDANCE_DATA = [
+  { month: "1月", rate: 96.2, late: 18, leave: 12, overtime: 142 },
+  { month: "2月", rate: 94.8, late: 22, leave: 28, overtime: 98 },
+  { month: "3月", rate: 97.1, late: 15, leave: 10, overtime: 156 },
+  { month: "4月", rate: 95.6, late: 20, leave: 15, overtime: 138 },
+  { month: "5月", rate: 96.8, late: 17, leave: 11, overtime: 167 },
+  { month: "6月", rate: 97.3, late: 14, leave: 9, overtime: 152 },
+];
+
+const HR_PAYROLL_DATA = [
+  { dept: "技术部", headcount: 38, avgSalary: 28500, total: 1083000 },
+  { dept: "产品部", headcount: 16, avgSalary: 24200, total: 387200 },
+  { dept: "市场部", headcount: 22, avgSalary: 19500, total: 429000 },
+  { dept: "销售部", headcount: 25, avgSalary: 16800, total: 420000 },
+  { dept: "财务部", headcount: 8, avgSalary: 15200, total: 121600 },
+  { dept: "人事行政部", headcount: 12, avgSalary: 13800, total: 165600 },
+];
+
+const HR_RECRUIT_POSITIONS = [
+  { id: 1, title: "高级后端工程师", dept: "技术部", urgency: "紧急", candidates: 12, interviewed: 5, offered: 2, budget: "25-35K" },
+  { id: 2, title: "数据工程师", dept: "技术部", urgency: "紧急", candidates: 8, interviewed: 3, offered: 1, budget: "22-32K" },
+  { id: 3, title: "UI/UX设计师", dept: "产品部", urgency: "普通", candidates: 18, interviewed: 7, offered: 0, budget: "18-25K" },
+  { id: 4, title: "大客户经理", dept: "销售部", urgency: "紧急", candidates: 6, interviewed: 2, offered: 0, budget: "20-30K" },
+  { id: 5, title: "品牌策划", dept: "市场部", urgency: "普通", candidates: 15, interviewed: 6, offered: 1, budget: "15-22K" },
+  { id: 6, title: "财务分析师", dept: "财务部", urgency: "普通", candidates: 9, interviewed: 3, offered: 0, budget: "14-20K" },
+  { id: 7, title: "测试工程师", dept: "技术部", urgency: "普通", candidates: 11, interviewed: 4, offered: 1, budget: "16-24K" },
+  { id: 8, title: "HR专员", dept: "人事行政部", urgency: "低", candidates: 24, interviewed: 9, offered: 2, budget: "10-16K" },
+];
+
+const HR_PERFORMANCE_DATA = [
+  { dept: "技术部", S: 3, A: 12, B: 18, C: 4, D: 1 },
+  { dept: "产品部", S: 2, A: 5, B: 7, C: 2, D: 0 },
+  { dept: "市场部", S: 1, A: 6, B: 10, C: 4, D: 1 },
+  { dept: "销售部", S: 2, A: 8, B: 10, C: 4, D: 1 },
+  { dept: "财务部", S: 1, A: 3, B: 3, C: 1, D: 0 },
+  { dept: "人事行政部", S: 1, A: 4, B: 5, C: 2, D: 0 },
+];
+
+// --- 共享工具组件 ---
+
+function HRMetricCard({ label, value, unit, trend, color }) {
+  return /*#__PURE__*/React.createElement("div", { className: "metric-card" },
+    /*#__PURE__*/React.createElement("div", { className: "metric-label" }, label),
+    /*#__PURE__*/React.createElement("div", { className: "metric-row" },
+      /*#__PURE__*/React.createElement("span", { className: "metric-value", style: { color: color || "inherit" } }, value),
+      unit && /*#__PURE__*/React.createElement("span", { className: "metric-unit" }, unit)
+    ),
+    trend !== undefined && /*#__PURE__*/React.createElement("span", { className: "metric-trend", style: { color: trend >= 0 ? "#52c41a" : "#ff4d4f" } }, (trend >= 0 ? "↑" : "↓") + " " + Math.abs(trend) + "% 环比")
+  );
+}
+
+function HRBadge({ children, color, style }) {
+  return /*#__PURE__*/React.createElement("span", { style: { display: "inline-block", padding: "2px 8px", borderRadius: 4, fontSize: 12, fontWeight: 600, background: (color || "#1677ff") + "18", color: color || "#1677ff", ...style } }, children);
+}
+
+function HRProgressBar({ percent, color }) {
+  return /*#__PURE__*/React.createElement("div", { style: { height: 8, borderRadius: 4, background: "#f0f0f0", overflow: "hidden", marginTop: 4 } },
+    /*#__PURE__*/React.createElement("div", { style: { height: "100%", borderRadius: 4, background: color || "#1677ff", width: Math.min(100, Math.max(0, percent)) + "%", transition: "width 0.5s" } })
+  );
+}
+
+// --- HR总览 ---
+function HROverview({ role }) {
+  const totalStaff = HR_MOCK_STAFF.filter(s => s.status === "在职").length;
+  const activeDepts = HR_DEPARTMENTS.length;
+  const avgAttendance = HR_ATTENDANCE_DATA[HR_ATTENDANCE_DATA.length - 1].rate;
+  const totalRecruit = HR_RECRUIT_POSITIONS.length;
+  const totalPayroll = HR_PAYROLL_DATA.reduce((s, d) => s + d.total, 0);
+  const thisMonthNew = 3;
+  const thisMonthLeave = 1;
+
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1280, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "2026年7月 · 数据更新至今日", title: "HR管理总览", description: "澜川数字科技有限公司 · 在职" + totalStaff + "人 · " + activeDepts + "个部门" }),
+
+    /*#__PURE__*/React.createElement("div", { className: "metrics-grid" },
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "在职员工", value: totalStaff, unit: "人", trend: 2.5, color: "#1677ff" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "本月入职", value: thisMonthNew, unit: "人", trend: 50, color: "#52c41a" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "本月离职", value: thisMonthLeave, unit: "人", trend: -66.7, color: "#ff4d4f" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "出勤率", value: avgAttendance, unit: "%", trend: 0.5, color: "#13c2c2" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "在招岗位", value: totalRecruit, unit: "个", color: "#fa8c16" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "月度薪酬总额", value: (totalPayroll / 10000).toFixed(1), unit: "万元", trend: 3.2, color: "#722ed1" })
+    ),
+
+    /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginTop: 20 } },
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "部门人员分布"),
+        ...HR_DEPARTMENTS.map(d => {
+          const pct = (d.headcount / totalStaff * 100).toFixed(1);
+          return /*#__PURE__*/React.createElement("div", { key: d.id, style: { marginBottom: 12 } },
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 2 } },
+              /*#__PURE__*/React.createElement("span", null, d.name),
+              /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, d.headcount + "人 (" + pct + "%)")
+            ),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: pct, color: d.color })
+          );
+        })
+      ),
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "月度出勤趋势"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "flex-end", gap: 8, height: 180, paddingTop: 20 } },
+          ...HR_ATTENDANCE_DATA.map(m => {
+            const h = (m.rate / 100 * 140);
+            return /*#__PURE__*/React.createElement("div", { key: m.month, style: { flex: 1, display: "flex", flexDirection: "column", alignItems: "center" } },
+              /*#__PURE__*/React.createElement("span", { style: { fontSize: 12, color: "#52c41a", marginBottom: 4 } }, m.rate + "%"),
+              /*#__PURE__*/React.createElement("div", { style: { width: "100%", maxWidth: 36, height: h, borderRadius: "4px 4px 0 0", background: "linear-gradient(180deg, #52c41a, #b7eb8f)" } }),
+              /*#__PURE__*/React.createElement("span", { style: { fontSize: 11, color: "#999", marginTop: 6 } }, m.month)
+            );
+          })
+        )
+      )
+    ),
+
+    /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "2fr 3fr", gap: 20, marginTop: 20 } },
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "部门薪酬占比"),
+        ...HR_PAYROLL_DATA.map(d => {
+          const pct = (d.total / totalPayroll * 100).toFixed(1);
+          return /*#__PURE__*/React.createElement("div", { key: d.dept, style: { marginBottom: 10 } },
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 2 } },
+              /*#__PURE__*/React.createElement("span", null, d.dept),
+              /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "¥" + (d.total / 10000).toFixed(1) + "万")
+            ),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: pct, color: HR_DEPARTMENTS.find(dd => dd.name === d.dept)?.color || "#1677ff" })
+          );
+        })
+      ),
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "HR待办事项"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
+          /*#__PURE__*/React.createElement("div", { style: { padding: "10px 12px", background: "#f6ffed", borderRadius: 6, borderLeft: "3px solid #52c41a", fontSize: 13 } },
+            /*#__PURE__*/React.createElement("strong", null, "入职办理"), " · 3名新员工待办理入职手续（技术部×2、产品部×1）"
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "10px 12px", background: "#fff7e6", borderRadius: 6, borderLeft: "3px solid #fa8c16", fontSize: 13 } },
+            /*#__PURE__*/React.createElement("strong", null, "面试安排"), " · 本周5场面试待确认时间（招聘管理中查看详情）"
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "10px 12px", background: "#fff2f0", borderRadius: 6, borderLeft: "3px solid #ff4d4f", fontSize: 13 } },
+            /*#__PURE__*/React.createElement("strong", null, "绩效评审"), " · Q2绩效考核结果待审批（截至7月25日）"
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "10px 12px", background: "#f0f5ff", borderRadius: 6, borderLeft: "3px solid #1677ff", fontSize: 13 } },
+            /*#__PURE__*/React.createElement("strong", null, "考勤核对"), " · 6月考勤数据已归档，请核对异常记录"
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "10px 12px", background: "#f9f0ff", borderRadius: 6, borderLeft: "3px solid #722ed1", fontSize: 13 } },
+            /*#__PURE__*/React.createElement("strong", null, "薪酬核算"), " · 7月薪资数据待汇总，请于25日前完成"
+          )
+        )
+      )
+    )
+  );
+}
+
+// --- 组织架构 ---
+function HROrgChart({ role }) {
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1100, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "组织与编制 · 截至2026年7月", title: "组织架构", description: "澜川数字科技有限公司 · " + HR_DEPARTMENTS.length + "个部门 · 在职" + HR_MOCK_STAFF.filter(s => s.status === "在职").length + "人" }),
+    /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 6 } },
+      ...HR_DEPARTMENTS.map(d => {
+        const deptStaff = HR_MOCK_STAFF.filter(s => s.department === d.name && s.status === "在职");
+        const coreRoles = [...new Set(deptStaff.map(s => s.position))].slice(0, 4);
+        return /*#__PURE__*/React.createElement("div", { key: d.id, className: "card", style: { borderTop: "4px solid " + d.color } },
+          /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 } },
+            /*#__PURE__*/React.createElement("div", null,
+              /*#__PURE__*/React.createElement("h3", { style: { margin: 0, fontSize: 16 } }, d.name),
+              /*#__PURE__*/React.createElement("p", { style: { margin: "4px 0 0", color: "#666", fontSize: 12 } }, "负责人：" + d.head)
+            ),
+            /*#__PURE__*/React.createElement(HRBadge, { color: d.color }, "编制" + d.headcount + "人")
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: 10, fontSize: 13 } },
+            /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "在岗"),
+            /*#__PURE__*/React.createElement("strong", { style: { color: d.color } }, deptStaff.length + "人"),
+            /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "满编率"),
+            /*#__PURE__*/React.createElement("strong", null, (deptStaff.length / d.headcount * 100).toFixed(0) + "%")
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#999", borderTop: "1px solid #f0f0f0", paddingTop: 10 } },
+            "核心岗位：",
+            coreRoles.map((r, i) => /*#__PURE__*/React.createElement(HRBadge, { key: r, color: "#666", style: { marginRight: 4, marginBottom: 4 } }, r))
+          )
+        );
+      })
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginTop: 16 } },
+      /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 12px 0", fontSize: 15 } }, "组织层级"),
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", gap: 8, padding: "20px 0" } },
+        /*#__PURE__*/React.createElement("div", { style: { padding: "10px 24px", borderRadius: 8, background: "#1677ff", color: "#fff", fontWeight: 600 } }, "CEO"),
+        /*#__PURE__*/React.createElement("span", { style: { fontSize: 20, color: "#d9d9d9" } }, "→"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" } },
+          ...HR_DEPARTMENTS.map(d => /*#__PURE__*/React.createElement("div", { key: d.id, style: { padding: "8px 16px", borderRadius: 6, border: "2px solid " + d.color, color: d.color, fontWeight: 500, fontSize: 13 } }, d.name + " (" + d.head + ")"))
+        )
+      )
+    )
+  );
+}
+
+// --- 员工花名册 ---
+function HRStaffList({ role }) {
+  const [search, setSearch] = React.useState("");
+  const [deptFilter, setDeptFilter] = React.useState("");
+  const [page, setPage] = React.useState(1);
+  const pageSize = 15;
+  const allStaff = HR_MOCK_STAFF;
+  const filtered = allStaff.filter(s => {
+    if (deptFilter && s.department !== deptFilter) return false;
+    if (search && !s.name.includes(search) && !s.code.includes(search) && !s.position.includes(search)) return false;
+    return true;
+  });
+  const total = filtered.length;
+  const totalPages = Math.ceil(total / pageSize);
+  const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1300, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "员工档案 · 全生命周期", title: "员工花名册", description: "共" + allStaff.length + "人 · 在职" + allStaff.filter(s => s.status === "在职").length + "人" }),
+    /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 12, marginBottom: 16 } },
+      /*#__PURE__*/React.createElement("input", { placeholder: "搜索姓名/工号/岗位...", value: search, onChange: (e) => { setSearch(e.target.value); setPage(1); }, style: { flex: 1, padding: "8px 12px", border: "1px solid #d9d9d9", borderRadius: 6, fontSize: 13 } }),
+      /*#__PURE__*/React.createElement("select", { value: deptFilter, onChange: (e) => { setDeptFilter(e.target.value); setPage(1); }, style: { padding: "8px 12px", border: "1px solid #d9d9d9", borderRadius: 6, fontSize: 13 } },
+        /*#__PURE__*/React.createElement("option", { value: "" }, "全部部门"),
+        ...HR_DEPARTMENTS.map(d => /*#__PURE__*/React.createElement("option", { key: d.id, value: d.name }, d.name))
+      )
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { overflow: "auto", fontSize: 13 } },
+      /*#__PURE__*/React.createElement("table", { style: { width: "100%", borderCollapse: "collapse" } },
+        /*#__PURE__*/React.createElement("thead", null,
+          /*#__PURE__*/React.createElement("tr", { style: { background: "#fafafa", borderBottom: "2px solid #f0f0f0" } },
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "工号"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "姓名"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "部门"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "岗位"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "入职日期"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "司龄"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "状态")
+          )
+        ),
+        /*#__PURE__*/React.createElement("tbody", null,
+          ...paged.map((s, i) => {
+            const years = new Date().getFullYear() - parseInt(s.entryDate.split("-")[0]);
+            const seniority = years > 0 ? years + "年" : "不足1年";
+            return /*#__PURE__*/React.createElement("tr", { key: s.id, style: { borderBottom: "1px solid #f5f5f5", background: i % 2 === 0 ? "#fff" : "#fafafa" } },
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", fontFamily: "monospace", color: "#1677ff" } }, s.code),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", fontWeight: 500 } }, s.name),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px" } }, s.department),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", color: "#666" } }, s.position),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", color: "#666" } }, s.entryDate),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px" } }, seniority),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px" } },
+                /*#__PURE__*/React.createElement(HRBadge, { color: s.status === "在职" ? "#52c41a" : "#ff4d4f" }, s.status)
+              )
+            );
+          })
+        )
+      ),
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 0", fontSize: 13, color: "#666" } },
+        /*#__PURE__*/React.createElement("span", null, "共 " + total + " 条记录"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 8 } },
+          /*#__PURE__*/React.createElement("button", { disabled: page <= 1, onClick: () => setPage(p => p - 1), style: { padding: "4px 12px", border: "1px solid #d9d9d9", borderRadius: 4, background: "#fff", cursor: page <= 1 ? "not-allowed" : "pointer" } }, "上一页"),
+          /*#__PURE__*/React.createElement("span", { style: { padding: "4px 0" } }, "第 " + page + " / " + totalPages + " 页"),
+          /*#__PURE__*/React.createElement("button", { disabled: page >= totalPages, onClick: () => setPage(p => p + 1), style: { padding: "4px 12px", border: "1px solid #d9d9d9", borderRadius: 4, background: "#fff", cursor: page >= totalPages ? "not-allowed" : "pointer" } }, "下一页")
+        )
+      )
+    )
+  );
+}
+
+// --- 考勤管理 ---
+function HRAttendance({ role }) {
+  const latest = HR_ATTENDANCE_DATA[HR_ATTENDANCE_DATA.length - 1];
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1100, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "2026年6月 · 月度考勤汇总", title: "考勤管理", description: "出勤率" + latest.rate + "% · 迟到" + latest.late + "次 · 请假" + latest.leave + "次 · 加班" + latest.overtime + "小时" }),
+    /*#__PURE__*/React.createElement("div", { className: "metrics-grid" },
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "出勤率", value: latest.rate, unit: "%", trend: 0.5, color: "#52c41a" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "迟到人次", value: latest.late, unit: "次", trend: -17.6, color: "#fa8c16" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "请假人次", value: latest.leave, unit: "次", trend: -18.2, color: "#1677ff" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "加班总时长", value: latest.overtime, unit: "小时", trend: -9.0, color: "#722ed1" })
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginTop: 20 } },
+      /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "上半年考勤汇总"),
+      /*#__PURE__*/React.createElement("div", { style: { overflow: "auto" } },
+        /*#__PURE__*/React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13 } },
+          /*#__PURE__*/React.createElement("thead", null,
+            /*#__PURE__*/React.createElement("tr", { style: { background: "#fafafa", borderBottom: "2px solid #f0f0f0" } },
+              /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "月份"),
+              /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "出勤率"),
+              /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "迟到(次)"),
+              /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "请假(次)"),
+              /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "加班(小时)"),
+              /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600 } }, "趋势")
+            )
+          ),
+          /*#__PURE__*/React.createElement("tbody", null,
+            ...HR_ATTENDANCE_DATA.map(m => /*#__PURE__*/React.createElement("tr", { key: m.month, style: { borderBottom: "1px solid #f5f5f5" } },
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", fontWeight: 500 } }, m.month),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right", color: m.rate >= 97 ? "#52c41a" : m.rate >= 95 ? "#fa8c16" : "#ff4d4f", fontWeight: 600 } }, m.rate + "%"),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } }, m.late),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } }, m.leave),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } }, m.overtime),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center" } },
+                /*#__PURE__*/React.createElement(HRProgressBar, { percent: m.rate, color: m.rate >= 97 ? "#52c41a" : "#fa8c16" })
+              )
+            ))
+          )
+        )
+      )
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginTop: 16 } },
+      /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 12px 0", fontSize: 15 } }, "上月考勤异常（待处理）"),
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, fontSize: 13 } },
+        /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#fff7e6", borderRadius: 6 } }, "张明远（技术部）· 6月18日 迟到32分钟 · 未提交说明"),
+        /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#fff7e6", borderRadius: 6 } }, "陈思宇（市场部）· 6月12日 缺卡1次 · 待补签"),
+        /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#e6f7ff", borderRadius: 6 } }, "林若溪（产品部）· 6月5-7日 年假3天 · 已审批")
+      )
+    )
+  );
+}
+
+// --- 薪酬管理 ---
+function HRPayroll({ role }) {
+  const totalPayroll = HR_PAYROLL_DATA.reduce((s, d) => s + d.total, 0);
+  const avgAll = (HR_PAYROLL_DATA.reduce((s, d) => s + d.avgSalary * d.headcount, 0) / HR_MOCK_STAFF.filter(s => s.status === "在职").length).toFixed(0);
+  const totalStaff = HR_MOCK_STAFF.filter(s => s.status === "在职").length;
+
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1100, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "2026年7月 · 匿名统计", title: "薪酬管理", description: "月度总额¥" + (totalPayroll / 10000).toFixed(1) + "万 · 人均月薪¥" + (parseInt(avgAll) / 10000).toFixed(2) + "万 · 在职" + totalStaff + "人" }),
+    /*#__PURE__*/React.createElement("div", { className: "metrics-grid" },
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "薪酬总额", value: (totalPayroll / 10000).toFixed(1), unit: "万元", trend: 3.2, color: "#1677ff" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "人均月薪", value: (parseInt(avgAll) / 10000).toFixed(2), unit: "万元", trend: 1.8, color: "#52c41a" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "最高部门", value: "技术部", unit: "¥2.85万", color: "#722ed1" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "薪酬人数", value: totalStaff, unit: "人", color: "#13c2c2" })
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginTop: 20, overflow: "auto" } },
+      /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "各部门薪酬明细"),
+      /*#__PURE__*/React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13 } },
+        /*#__PURE__*/React.createElement("thead", null,
+          /*#__PURE__*/React.createElement("tr", { style: { background: "#fafafa", borderBottom: "2px solid #f0f0f0" } },
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "部门"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "人数"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "人均月薪"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "部门总额"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "right", fontWeight: 600 } }, "占比")
+          )
+        ),
+        /*#__PURE__*/React.createElement("tbody", null,
+          ...HR_PAYROLL_DATA.map(d => {
+            const pct = (d.total / totalPayroll * 100).toFixed(1);
+            return /*#__PURE__*/React.createElement("tr", { key: d.dept, style: { borderBottom: "1px solid #f5f5f5" } },
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", fontWeight: 500 } }, d.dept),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } }, d.headcount),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right", fontFamily: "monospace" } }, "¥" + (d.avgSalary / 10000).toFixed(2) + "万"),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right", fontFamily: "monospace", fontWeight: 600 } }, "¥" + (d.total / 10000).toFixed(2) + "万"),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } },
+                /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, justifyContent: "flex-end" } },
+                  /*#__PURE__*/React.createElement("span", null, pct + "%"),
+                  /*#__PURE__*/React.createElement("div", { style: { width: 80 } }, /*#__PURE__*/React.createElement(HRProgressBar, { percent: pct, color: HR_DEPARTMENTS.find(dd => dd.name === d.dept)?.color || "#1677ff" }))
+                )
+              )
+            );
+          }),
+          /*#__PURE__*/React.createElement("tr", { style: { background: "#fafafa", fontWeight: 600 } },
+            /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px" } }, "合计"),
+            /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } }, totalStaff),
+            /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right", fontFamily: "monospace" } }, "¥" + (parseInt(avgAll) / 10000).toFixed(2) + "万"),
+            /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right", fontFamily: "monospace", color: "#1677ff" } }, "¥" + (totalPayroll / 10000).toFixed(2) + "万"),
+            /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "right" } }, "100%")
+          )
+        )
+      )
+    ),
+    /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 } },
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 12px 0", fontSize: 15 } }, "薪酬结构（参考）"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "基本工资"), /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "60%")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: 60, color: "#1677ff" })
+          ),
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "绩效工资"), /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "25%")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: 25, color: "#52c41a" })
+          ),
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "补贴与津贴"), /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "10%")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: 10, color: "#fa8c16" })
+          ),
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "社保公积金"), /*#__PURE__*/React.createElement("span", { style: { color: "#666" } }, "5%")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: 5, color: "#722ed1" })
+          )
+        )
+      ),
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 12px 0", fontSize: 15 } }, "本月薪酬变动"),
+        /*#__PURE__*/React.createElement("div", { style: { fontSize: 13, color: "#666", lineHeight: 2 } },
+          /*#__PURE__*/React.createElement("div", null, "· 技术部2人转正调薪（+¥3,000/月）"),
+          /*#__PURE__*/React.createElement("div", null, "· 产品部1人晋升调薪（+¥5,000/月）"),
+          /*#__PURE__*/React.createElement("div", null, "· 市场部1人离职停薪（-¥15,000/月）"),
+          /*#__PURE__*/React.createElement("div", null, "· 销售部季度绩效奖金发放（总额¥86,000）"),
+          /*#__PURE__*/React.createElement("div", null, "· 全员年度公积金基数调整（7月起生效）")
+        )
+      )
+    )
+  );
+}
+
+// --- 招聘管理 ---
+function HRRecruit({ role }) {
+  const totalCandidates = HR_RECRUIT_POSITIONS.reduce((s, p) => s + p.candidates, 0);
+  const totalInterviewed = HR_RECRUIT_POSITIONS.reduce((s, p) => s + p.interviewed, 0);
+  const totalOffered = HR_RECRUIT_POSITIONS.reduce((s, p) => s + p.offered, 0);
+  const urgencyCount = HR_RECRUIT_POSITIONS.filter(p => p.urgency === "紧急").length;
+
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1200, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "在招岗位 · 候选人管道", title: "招聘管理", description: HR_RECRUIT_POSITIONS.length + "个在招岗位（紧急×" + urgencyCount + "）· 候选人" + totalCandidates + "人 · 面试中" + totalInterviewed + "人 · 已发Offer" + totalOffered + "人" }),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginBottom: 16 } },
+      /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 32, justifyContent: "center", padding: "16px 0" } },
+        /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 32, fontWeight: 700, color: "#1677ff" } }, totalCandidates),
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#999", marginTop: 4 } }, "简历投递")
+        ),
+        /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", paddingTop: 12, color: "#d9d9d9", fontSize: 20 } }, "→"),
+        /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 32, fontWeight: 700, color: "#fa8c16" } }, totalInterviewed),
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#999", marginTop: 4 } }, "面试中")
+        ),
+        /*#__PURE__*/React.createElement("div", { style: { textAlign: "center", paddingTop: 12, color: "#d9d9d9", fontSize: 20 } }, "→"),
+        /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 32, fontWeight: 700, color: "#52c41a" } }, totalOffered),
+          /*#__PURE__*/React.createElement("div", { style: { fontSize: 12, color: "#999", marginTop: 4 } }, "已发 Offer")
+        )
+      )
+    ),
+    /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16 } },
+      ...HR_RECRUIT_POSITIONS.map(p => /*#__PURE__*/React.createElement("div", { key: p.id, className: "card" },
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 } },
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("h3", { style: { margin: 0, fontSize: 15 } }, p.title),
+            /*#__PURE__*/React.createElement("p", { style: { margin: "2px 0 0", color: "#666", fontSize: 12 } }, p.dept + " · " + p.budget)
+          ),
+          /*#__PURE__*/React.createElement(HRBadge, { color: p.urgency === "紧急" ? "#ff4d4f" : p.urgency === "普通" ? "#fa8c16" : "#52c41a" }, p.urgency)
+        ),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", gap: 16, marginTop: 10, fontSize: 13 } },
+          /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
+            /*#__PURE__*/React.createElement("div", { style: { fontWeight: 600, color: "#1677ff" } }, p.candidates),
+            /*#__PURE__*/React.createElement("div", { style: { color: "#999", fontSize: 11 } }, "候选人")
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
+            /*#__PURE__*/React.createElement("div", { style: { fontWeight: 600, color: "#fa8c16" } }, p.interviewed),
+            /*#__PURE__*/React.createElement("div", { style: { color: "#999", fontSize: 11 } }, "面试中")
+          ),
+          /*#__PURE__*/React.createElement("div", { style: { textAlign: "center" } },
+            /*#__PURE__*/React.createElement("div", { style: { fontWeight: 600, color: "#52c41a" } }, p.offered),
+            /*#__PURE__*/React.createElement("div", { style: { color: "#999", fontSize: 11 } }, "已发Offer")
+          )
+        )
+      ))
+    )
+  );
+}
+
+// --- 绩效管理 ---
+function HRPerformance({ role }) {
+  const totalStaff = HR_PERFORMANCE_DATA.reduce((s, d) => s + d.S + d.A + d.B + d.C + d.D, 0);
+  const totalS = HR_PERFORMANCE_DATA.reduce((s, d) => s + d.S, 0);
+  const totalA = HR_PERFORMANCE_DATA.reduce((s, d) => s + d.A, 0);
+  const totalB = HR_PERFORMANCE_DATA.reduce((s, d) => s + d.B, 0);
+  const totalC = HR_PERFORMANCE_DATA.reduce((s, d) => s + d.C, 0);
+  const totalD = HR_PERFORMANCE_DATA.reduce((s, d) => s + d.D, 0);
+
+  return /*#__PURE__*/React.createElement("div", { className: "view-container", style: { maxWidth: 1100, margin: "0 auto" } },
+    /*#__PURE__*/React.createElement(PageHeader, { eyebrow: "2026年Q2 · 4-6月考核周期", title: "绩效管理", description: "参评" + totalStaff + "人 · S级" + totalS + "人 · A级" + totalA + "人 · 优良率" + ((totalS+totalA)/totalStaff*100).toFixed(1) + "%" }),
+    /*#__PURE__*/React.createElement("div", { className: "metrics-grid" },
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "S级（卓越）", value: totalS, unit: "人", color: "#eb2f96" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "A级（优秀）", value: totalA, unit: "人", color: "#52c41a" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "B级（良好）", value: totalB, unit: "人", color: "#1677ff" }),
+      /*#__PURE__*/React.createElement(HRMetricCard, { label: "C+D（待改进）", value: totalC + totalD, unit: "人", color: "#ff4d4f" })
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginTop: 20, overflow: "auto" } },
+      /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 16px 0", fontSize: 15 } }, "各部门绩效分布"),
+      /*#__PURE__*/React.createElement("table", { style: { width: "100%", borderCollapse: "collapse", fontSize: 13 } },
+        /*#__PURE__*/React.createElement("thead", null,
+          /*#__PURE__*/React.createElement("tr", { style: { background: "#fafafa", borderBottom: "2px solid #f0f0f0" } },
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "left", fontWeight: 600 } }, "部门"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600 } }, "S"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600 } }, "A"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600 } }, "B"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600, color: "#ff4d4f" } }, "C"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600, color: "#ff4d4f" } }, "D"),
+            /*#__PURE__*/React.createElement("th", { style: { padding: "10px 12px", textAlign: "center", fontWeight: 600 } }, "优良率")
+          )
+        ),
+        /*#__PURE__*/React.createElement("tbody", null,
+          ...HR_PERFORMANCE_DATA.map(d => {
+            const sum = d.S + d.A + d.B + d.C + d.D;
+            const excellentRate = ((d.S + d.A) / sum * 100).toFixed(1);
+            return /*#__PURE__*/React.createElement("tr", { key: d.dept, style: { borderBottom: "1px solid #f5f5f5" } },
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", fontWeight: 500 } }, d.dept),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center", color: "#eb2f96", fontWeight: 600 } }, d.S),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center", color: "#52c41a" } }, d.A),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center" } }, d.B),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center", color: "#ff4d4f" } }, d.C),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center", color: "#ff4d4f" } }, d.D),
+              /*#__PURE__*/React.createElement("td", { style: { padding: "10px 12px", textAlign: "center" } },
+                /*#__PURE__*/React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6, justifyContent: "center" } },
+                  /*#__PURE__*/React.createElement("span", { style: { fontWeight: 600, color: excellentRate >= 50 ? "#52c41a" : "#fa8c16" } }, excellentRate + "%"),
+                  /*#__PURE__*/React.createElement("div", { style: { width: 60 } }, /*#__PURE__*/React.createElement(HRProgressBar, { percent: excellentRate, color: excellentRate >= 50 ? "#52c41a" : "#fa8c16" }))
+                )
+              )
+            );
+          })
+        )
+      )
+    ),
+    /*#__PURE__*/React.createElement("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 16 } },
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 12px 0", fontSize: 15 } }, "绩效分布概览"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 10 } },
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "S · 卓越"), /*#__PURE__*/React.createElement("span", null, totalS + "人 (" + (totalS/totalStaff*100).toFixed(1) + "%)")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: totalS/totalStaff*100, color: "#eb2f96" })
+          ),
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "A · 优秀"), /*#__PURE__*/React.createElement("span", null, totalA + "人 (" + (totalA/totalStaff*100).toFixed(1) + "%)")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: totalA/totalStaff*100, color: "#52c41a" })
+          ),
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "B · 良好"), /*#__PURE__*/React.createElement("span", null, totalB + "人 (" + (totalB/totalStaff*100).toFixed(1) + "%)")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: totalB/totalStaff*100, color: "#1677ff" })
+          ),
+          /*#__PURE__*/React.createElement("div", null,
+            /*#__PURE__*/React.createElement("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4 } }, /*#__PURE__*/React.createElement("span", null, "C+D · 待改进"), /*#__PURE__*/React.createElement("span", null, (totalC+totalD) + "人 (" + ((totalC+totalD)/totalStaff*100).toFixed(1) + "%)")),
+            /*#__PURE__*/React.createElement(HRProgressBar, { percent: (totalC+totalD)/totalStaff*100, color: "#ff4d4f" })
+          )
+        )
+      ),
+      /*#__PURE__*/React.createElement("div", { className: "card" },
+        /*#__PURE__*/React.createElement("h3", { style: { margin: "0 0 12px 0", fontSize: 15 } }, "Q2 TOP 5 绩优员工"),
+        /*#__PURE__*/React.createElement("div", { style: { display: "flex", flexDirection: "column", gap: 8, fontSize: 13 } },
+          /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#fff0f6", borderRadius: 6, borderLeft: "3px solid #eb2f96" } }, "1. 张涛（技术部·高级工程师）S · 核心系统重构完成，性能提升40%"),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#f6ffed", borderRadius: 6, borderLeft: "3px solid #52c41a" } }, "2. 沈怡（产品部·高级产品经理）A · 新产品线上线首月营收¥320万"),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#f6ffed", borderRadius: 6, borderLeft: "3px solid #52c41a" } }, "3. 丁敏（销售部·大客户经理）A · 季度签约额¥1,260万，超额32%"),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#f6ffed", borderRadius: 6, borderLeft: "3px solid #52c41a" } }, "4. 殷静（市场部·品牌经理）A · 品牌知名度调查提升18个百分点"),
+          /*#__PURE__*/React.createElement("div", { style: { padding: "8px 12px", background: "#f6ffed", borderRadius: 6, borderLeft: "3px solid #52c41a" } }, "5. 赵雅琴（财务部·财务总监）A · 完成成本管控方案，节省¥840万/年")
+        )
+      )
+    ),
+    /*#__PURE__*/React.createElement("div", { className: "card", style: { marginTop: 16, textAlign: "center", padding: "12px", background: "#fff7e6", border: "1px solid #ffd591", borderRadius: 8, fontSize: 13, color: "#ad6800" } },
+      "Q2绩效评审截止日期为7月25日，请各部门负责人及时完成。当前已完成 " + totalStaff + "/" + HR_MOCK_STAFF.filter(s => s.status === "在职").length + " 人评审"
+    )
+  );
 }
 
 function Home() {
@@ -2976,7 +3645,7 @@ function Home() {
   React.createElement("div", { className: "sidebar-foot" }, /*#__PURE__*/React.createElement("button", { className: "sidebar-collapse-btn", onClick: () => setSidebarCollapsed((v) => !v), title: sidebarCollapsed ? "展开侧边栏" : "收起侧边栏" }, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "chevron-down", size: 15, className: sidebarCollapsed ? "rot-right" : "rot-left" })), /*#__PURE__*/React.createElement("span", null, sidebarCollapsed ? "展开" : "收起菜单")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "help", size: 15 })), /*#__PURE__*/React.createElement("span", null, "帮助与反馈")), /*#__PURE__*/React.createElement("button", null, /*#__PURE__*/React.createElement("i", null, React.createElement(Icon, { name: "settings", size: 15 })), /*#__PURE__*/React.createElement("span", null, "系统设置")))
   ), /*#__PURE__*/
   React.createElement("main", { id: "main-content" }, /*#__PURE__*/
-  React.createElement("header", { className: "topbar" }, /*#__PURE__*/React.createElement("div", { className: "breadcrumb" }, /*#__PURE__*/React.createElement("span", null, "亿东商贸有限公司"), /*#__PURE__*/React.createElement("b", null, "/"), /*#__PURE__*/React.createElement("strong", null, currentLabel), presentationMode && /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "汇报模式")), /*#__PURE__*/React.createElement("div", { className: "top-actions" }, /*#__PURE__*/React.createElement("button", { className: `presentation-toggle ${presentationMode ? 'active' : ''}`, onClick: togglePresentation }, presentationMode ? '退出汇报模式' : '进入汇报模式'), /*#__PURE__*/React.createElement("button", { className: "date-pill" }, "数据日期：2026-07-13⌄"), /*#__PURE__*/React.createElement("button", { className: "icon-btn", "aria-label": "搜索" }, React.createElement(Icon, { name: "search", size: 17 })), /*#__PURE__*/React.createElement("button", { className: "icon-btn notification", "aria-label": `通知: ${risks.length}条未读` }, React.createElement(Icon, { name: "bell", size: 17 }), /*#__PURE__*/React.createElement("i", { "aria-hidden": "true" }, risks.length)), /*#__PURE__*/React.createElement("div", { className: "role-switch" }, /*#__PURE__*/React.createElement("i", { className: "avatar" }, role === '财务负责人' ? '林' : role === '财务专员' ? '财' : '出'), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("small", null, "模拟登录角色"), /*#__PURE__*/React.createElement("select", { value: role, onChange: (e) => changeRole(e.target.value) }, /*#__PURE__*/React.createElement("option", null, "财务负责人"), /*#__PURE__*/React.createElement("option", null, "财务专员"), /*#__PURE__*/React.createElement("option", null, "出纳")))))), /*#__PURE__*/
+  React.createElement("header", { className: "topbar" }, /*#__PURE__*/React.createElement("div", { className: "breadcrumb" }, /*#__PURE__*/React.createElement("span", null, "亿东商贸有限公司"), /*#__PURE__*/React.createElement("b", null, "/"), /*#__PURE__*/React.createElement("strong", null, currentLabel), presentationMode && /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "汇报模式")), /*#__PURE__*/React.createElement("div", { className: "top-actions" }, /*#__PURE__*/React.createElement("button", { className: `presentation-toggle ${presentationMode ? 'active' : ''}`, onClick: togglePresentation }, presentationMode ? '退出汇报模式' : '进入汇报模式'), /*#__PURE__*/React.createElement("button", { className: "date-pill" }, "数据日期：2026-07-13⌄"), /*#__PURE__*/React.createElement("button", { className: "icon-btn", "aria-label": "搜索" }, React.createElement(Icon, { name: "search", size: 17 })), /*#__PURE__*/React.createElement("button", { className: "icon-btn notification", "aria-label": `通知: ${risks.length}条未读` }, React.createElement(Icon, { name: "bell", size: 17 }), /*#__PURE__*/React.createElement("i", { "aria-hidden": "true" }, risks.length)), /*#__PURE__*/React.createElement("div", { className: "role-switch" }, /*#__PURE__*/React.createElement("i", { className: "avatar" }, role === '财务负责人' ? '林' : role === '财务专员' ? '财' : role === '出纳' ? '出' : role === 'HR负责人' ? 'HR' : 'HR'), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("small", null, "模拟登录角色"), /*#__PURE__*/React.createElement("select", { value: role, onChange: (e) => changeRole(e.target.value) }, /*#__PURE__*/React.createElement("option", null, "财务负责人"), /*#__PURE__*/React.createElement("option", null, "财务专员"), /*#__PURE__*/React.createElement("option", null, "出纳"), /*#__PURE__*/React.createElement("option", null, "HR负责人"), /*#__PURE__*/React.createElement("option", null, "HR专员")))))), /*#__PURE__*/
   React.createElement("div", { className: "content" },
   view === "asset-management" && /*#__PURE__*/React.createElement(AssetInventoryView2, { toast: showToast }), " ",
   view === "inventory-management" && /*#__PURE__*/React.createElement(InventoryManagementView, { toast: showToast }), " ",
@@ -2987,7 +3656,14 @@ function Home() {
   view === "inventory" && /*#__PURE__*/React.createElement(ProductionSalesView, { role: role, onDiagnosis: () => setDrawer({ type: "diagnosis", id: "productionSales" }) }),
   view === "budget" && /*#__PURE__*/React.createElement(BudgetView, { onDiagnosis: () => setDrawer({ type: "diagnosis", id: "budget" }) }), " ", view === "profit" && /*#__PURE__*/React.createElement(ProfitView, { onDiagnosis: () => setDrawer({ type: "diagnosis", id: "budget" }) }), " ", view === "closing" && /*#__PURE__*/React.createElement(ClosingView, { role: role, done: done, toggle: (id) => {setDone((v) => v.includes(id) ? v.filter((x) => x !== id) : [...v, id]);showToast('月结任务状态已更新');} }),
   view === "risk" && /*#__PURE__*/React.createElement(RiskView, { risks: risks, resolve: resolveRisk, onDiagnosis: () => setDrawer({ type: "diagnosis", id: "risk" }) }), " ", view === "import" && /*#__PURE__*/React.createElement(ImportView, { toast: showToast, role: role }),
-  view === "blueprint" && /*#__PURE__*/React.createElement(BlueprintView, { navigate: setView }), " ", view === "data" && /*#__PURE__*/React.createElement(DataRequirementView, null), " ", view === "boundary" && /*#__PURE__*/React.createElement(BoundaryView, null),
+  view === "blueprint" && /*#__PURE__*/React.createElement(BlueprintView, { navigate: setView }), " ", view === "data" && /*#__PURE__*/React.createElement(DataRequirementView, null), " ", view === "boundary" && /*#__PURE__*/React.createElement(BoundaryView, null),  view === "hr-overview" && /*#__PURE__*/React.createElement(HROverview, { role: role }), " ",
+  view === "hr-org" && /*#__PURE__*/React.createElement(HROrgChart, { role: role }), " ",
+  view === "hr-staff" && /*#__PURE__*/React.createElement(HRStaffList, { role: role }), " ",
+  view === "hr-attendance" && /*#__PURE__*/React.createElement(HRAttendance, { role: role }), " ",
+  view === "hr-payroll" && /*#__PURE__*/React.createElement(HRPayroll, { role: role }), " ",
+  view === "hr-recruit" && /*#__PURE__*/React.createElement(HRRecruit, { role: role }), " ",
+  view === "hr-perf" && /*#__PURE__*/React.createElement(HRPerformance, { role: role }), " ",
+
   )
   ),
   drawer && /*#__PURE__*/React.createElement("div", { className: "overlay", onClick: () => setDrawer(null) }, /*#__PURE__*/React.createElement("aside", { className: "drawer", onClick: (e) => e.stopPropagation() }, /*#__PURE__*/React.createElement("button", { className: "drawer-close", onClick: () => setDrawer(null), "aria-label": "关闭抽屉" }, "×"),

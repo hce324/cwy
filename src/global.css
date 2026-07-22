@@ -367,3 +367,11 @@ label>input,label>select,label>textarea{border-radius:9px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+/* === 通用卡片（HR模块等） === */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+  border: 1px solid #f0f0f0;
+}
