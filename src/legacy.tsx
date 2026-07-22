@@ -376,7 +376,7 @@ function BossOverview({ navigate }) {
           style: { height: 280, width: '100%' }
         }),
         h("p", { className: "boss-note" }, "默认展示本期，点击可下钻业务、成本和费用归因。")
-      ),
+      )),
     h("section", { className: "boss-grid" },
       h("article", { className: "panel bento-cash" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "现金余额及30天预测"), h("p", null, "现金余额实绩与未来资金安全线")), h("button", { className: "text-btn", onClick: () => navigate("cash") }, "现金管理 →")), h("div", { className: "boss-cash-summary" }, [["期初现金","¥788.30万"],["本期流入","¥428.60万"],["本期流出","¥374.24万"],["期末可用现金","¥842.66万"]].map((x) => h("div", { key: x[0] }, h("small", null, x[0]), h("strong", null, x[1])))), h("div", { className: "cash-chart" }, [76,80,73,84,78,88,81,70,62,48,54,58].map((v,i) => h("div", { className: "bar-pair", key: i }, h("i", { style: { height: `${v}%`, background: i > 7 ? "#e99a20" : "#10a88a" } }), h("small", null, i === 0 ? "实绩" : i === 8 ? "预测" : ""))), h("div", { className: "forecast-line" }, h("span", null, "安全线 ¥600万"))), h("p", { className: "boss-note" }, "07-18预计最低点低于安全余额 ¥42.00万，建议优先锁定回款或调整付款计划。"))),
       h("article", { className: "panel bento-risk" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "经营风险 / 异常 Top 5"), h("p", null, "仅展示需要决策或关注的事项")), h(Status, { tone: "red" }, "5项")), h("div", { className: "boss-risk-list" }, riskItems.map((x) => h("button", { className: `boss-risk ${x[3]}`, key: x[0], onClick: () => navigate(x[2]) }, h("i", null, "!"), h("span", null, h("strong", null, x[0]), h("small", null, x[1])), h("b", null, "查看详情 →"))))),
