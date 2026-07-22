@@ -992,6 +992,49 @@ textarea:focus {
   filter: none;
   opacity: 0.85;
 }
+
+/* ── 折线图：收入/利润趋势 ── */
+.boss-trend-line {
+  padding: 8px 4px 0;
+}
+.boss-trend-line svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* 数据点 hover 高亮 */
+.boss-trend-line circle {
+  transition: r 0.15s var(--ease), stroke-width 0.15s var(--ease);
+}
+.boss-trend-line circle:hover {
+  r: 6;
+  stroke-width: 2.5;
+}
+/* 图例 */
+.boss-trend-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #6b7a8c;
+}
+.boss-trend-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.boss-trend-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: #246bfd;
+}
+.boss-trend-legend i.profit {
+  background: #10a88a;
+}
+
 .boss-waterfall i {
   border-radius: 3px 3px 0 0;
   background: var(--blue);
