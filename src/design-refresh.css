@@ -1191,8 +1191,8 @@ textarea:focus {
 .ps-donut-left {
   flex: none;
   text-align: left;
-  min-width: 110px;
-  padding-right: 8px;
+  min-width: 90px;
+  padding-right: 4px;
 }
 .ps-donut-left b {
   display: block;
@@ -1204,6 +1204,10 @@ textarea:focus {
 .ps-donut-left span {
   font-size: 11px;
   color: #94a3b8;
+}
+/* 渠道结构图布局：缩小间距避免左侧数字遮挡饼图 */
+.ps-donut-layout {
+  gap: 16px !important;
 }
 
 /* ── 26. 预算/进度条 ── */

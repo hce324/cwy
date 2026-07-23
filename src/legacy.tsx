@@ -1130,7 +1130,7 @@ function ProductionSalesView({ role, onDiagnosis }) {
       series: [{
         type: "pie",
         radius: ["50%", "75%"],
-        center: ["35%", "50%"],
+        center: ["42%", "50%"],
         avoidLabelOverlap: false,
         label: { show: false },
         emphasis: {
