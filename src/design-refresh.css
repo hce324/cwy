@@ -470,9 +470,68 @@ body::-webkit-scrollbar-thumb {
 }
 .receivable-layout,
 .payable-layout,
-.budget-layout,
 .inventory-layout {
   gap: var(--rhythm);
+}
+/* 预算管理页：部门预算执行(宽) + 费用结构(窄) 非等分布局 */
+.budget-layout {
+  gap: var(--rhythm);
+  grid-template-columns: 1.5fr 1fr;
+}
+
+/* 部门预算执行：紧凑行高 + 更精致的进度条 */
+.budget-layout .budget-detail > div {
+  margin: 14px 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f0f3f7;
+}
+.budget-layout .budget-detail > div:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.budget-layout .budget-detail > div > div:first-child {
+  grid-template-columns: 110px 1fr 42px;
+  margin-bottom: 8px;
+}
+.budget-layout .budget-detail strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.budget-layout .budget-detail b {
+  font-size: 13px;
+  font-weight: 700;
+  color: #246bfd;
+}
+.budget-layout .progress {
+  height: 10px;
+  background: #eef2f7;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.budget-layout .progress i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #246bfd, #55a4f1);
+  transition: width 0.6s ease;
+}
+.budget-layout .progress i.warn {
+  background: linear-gradient(90deg, #e99a20, #f2c05b);
+}
+
+/* 费用结构面板：内边距 + 环形图区域优化 */
+.budget-layout .panel:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.budget-layout .panel:last-child .panel-title {
+  flex: none;
+}
+.budget-layout .panel:last-child .ps-donut-layout {
+  flex: 1;
+  padding: 12px 8px;
 }
 
 /* ── 8. 面板：干净边框 + 轻阴影 + 品质 hover ── */
