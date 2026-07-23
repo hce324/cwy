@@ -678,11 +678,61 @@ function ReceivableView({ onCollect, role, onDiagnosis }) {
   ), /*#__PURE__*/
   React.createElement("article", { className: "panel" }, /*#__PURE__*/
   React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "应收周转趋势"), /*#__PURE__*/React.createElement("p", null, "近6个月应收周转天数")), /*#__PURE__*/React.createElement(Status, { tone: "blue" }, "行业均值 48天")), /*#__PURE__*/
-  React.createElement("div", { className: "turnover-chart" },
-  [58, 56, 55, 54, 53, 52].map((v, i) => /*#__PURE__*/
-  React.createElement("div", { className: "turnover-col", key: i }, /*#__PURE__*/React.createElement("div", { className: "turnover-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "turnover-bar", style: { height: `${(v - 40) / 20 * 100 + 20}%` } })), /*#__PURE__*/React.createElement("span", null, ['2月', '3月', '4月', '5月', '6月', '7月'][i]), /*#__PURE__*/React.createElement("strong", null, v, "天"))
-  )
-  )
+  React.createElement(EChart, { option: {
+    grid: { top: 20, right: 20, bottom: 35, left: 10, containLabel: true },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: "#fff",
+      borderColor: "#e8ecf1",
+      borderWidth: 1,
+      textStyle: { color: "#334155", fontSize: 12 },
+      formatter: function(params: any) { const p = params[0]; return `<b>${p.name}</b><br/>周转天数：<b>${p.value}天</b>`; }
+    },
+    xAxis: {
+      type: "category",
+      data: ["2月", "3月", "4月", "5月", "6月", "7月"],
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { fontSize: 12, color: "#64748b" }
+    },
+    yAxis: {
+      type: "value",
+      min: 40,
+      max: 64,
+      splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" as any } },
+      axisLabel: { fontSize: 11, color: "#94a3b8", formatter: "{value}天" }
+    },
+    series: [{
+      type: "bar",
+      barWidth: "45%",
+      data: [58, 56, 55, 54, 53, 52],
+      itemStyle: {
+        borderRadius: [6, 6, 0, 0],
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: "#3b82f6" },
+          { offset: 1, color: "#93c5fd" }
+        ])
+      },
+      label: {
+        show: true,
+        position: "top",
+        formatter: "{c}天",
+        fontSize: 13,
+        fontWeight: "bold" as any,
+        color: "#1e293b"
+      },
+      markLine: {
+        silent: true,
+        symbol: "none",
+        lineStyle: { color: "#f59e0b", type: "dashed" as any, width: 1.5 },
+        label: { formatter: "行业均值 48天", fontSize: 11, color: "#f59e0b" as any },
+        data: [{ yAxis: 48 }]
+      }
+    }],
+    animationEasing: "elasticOut" as any,
+    animationDuration: 800,
+    animationDelay: function(idx: number) { return idx * 100; }
+  }, style: { width: "100%", height: 240 } })
   )
   ), /*#__PURE__*/
   React.createElement("article", { className: "panel table-panel" }, /*#__PURE__*/React.createElement("div", { className: "table-tools" }, /*#__PURE__*/React.createElement("div", { className: "tabs" }, ["全部应收", "逾期应收", "本周到期"].map((t) => /*#__PURE__*/React.createElement("button", { key: t, className: tab === t ? 'active' : '', onClick: () => setTab(t) }, t))), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("input", { placeholder: "搜索客户名称" }), /*#__PURE__*/React.createElement("button", { className: "secondary small" }, "筛选"))), /*#__PURE__*/
