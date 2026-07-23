@@ -1038,7 +1038,65 @@ function ProductionSalesView({ role, onDiagnosis }) {
   };
   const Overview = () => h(React.Fragment, null,
     h("div", { className: "ps-grid" },
-      h("article", { className: "panel" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "销售与排产趋势"), h("p", null, "近6个月销售额 / 生产入库额"))), h("div", { className: "ps-bars" }, [["2月",48,42],["3月",57,54],["4月",62,66],["5月",68,64],["6月",75,71],["7月",88,84]].map((x) => h("div", { className: "ps-bar", key: x[0] }, h("i", { style: { height: x[1] + "%" } }), h("b", { style: { height: x[2] + "%" } }), h("span", null, x[0]))))),
+      h("article", { className: "panel" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "销售与排产趋势"), h("p", null, "近6个月销售额 / 生产入库额"))), h(EChart, { option: {
+    grid: { top: 20, right: 16, bottom: 35, left: 10, containLabel: true },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: "#fff",
+      borderColor: "#e8ecf1",
+      borderWidth: 1,
+      textStyle: { color: "#334155", fontSize: 12 },
+      formatter: function(params: any) { return `<b>${params[0].name}</b><br/>销售额：<b>${params[0].value}</b><br/>生产入库：<b>${params[1].value}</b>`; }
+    },
+    legend: {
+      data: ["销售额", "生产入库"],
+      top: 0,
+      right: 0,
+      textStyle: { fontSize: 11, color: "#64748b" },
+      itemWidth: 14,
+      itemHeight: 10,
+      itemGap: 16
+    },
+    xAxis: {
+      type: "category",
+      data: ["2月", "3月", "4月", "5月", "6月", "7月"],
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { fontSize: 12, color: "#64748b" }
+    },
+    yAxis: {
+      type: "value",
+      max: 100,
+      splitLine: { lineStyle: { color: "#f1f5f9", type: "dashed" as any } },
+      axisLabel: { fontSize: 11, color: "#94a3b8" }
+    },
+    series: [
+      {
+        name: "销售额",
+        type: "bar",
+        barWidth: "32%",
+        barGap: "30%",
+        data: [48, 57, 62, 68, 75, 88],
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "#3b82f6" }, { offset: 1, color: "#93c5fd" }])
+        }
+      },
+      {
+        name: "生产入库",
+        type: "bar",
+        barWidth: "32%",
+        data: [42, 54, 66, 64, 71, 84],
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: "#bfdbfe" }, { offset: 1, color: "#dbeafe" }])
+        }
+      }
+    ],
+    animationEasing: "elasticOut" as any,
+    animationDuration: 800,
+    animationDelay: function(idx: number) { return idx * 100; }
+}, style: { width: "100%", height: 240 } })),
       h("article", { className: "panel" }, h("div", { className: "panel-title" }, h("div", null, h("h2", null, "经营关注"), h("p", null, "影响利润与供货的关键事项")), h(Status, { tone: "red" }, "3项")), h("div", { className: "ps-list" }, [["夏季个护产销差异扩大","计划达成83.1%，库存周转42天"],["达播渠道ROI低于目标","当前3.72，达人D场次已亏损"],["轻食原料交付延迟","供应商准时率91.4%，影响排产"]].map((x) => h("div", { key: x[0] }, h("strong", null, x[0]), h("b", null, "→"), h("small", null, x[1])))))
     ),
     h("div", { className: "ps-chart-grid" },
