@@ -1215,7 +1215,54 @@ function BudgetView({ onDiagnosis }) {
   React.createElement(AiDiagnosisBar, { tone: "amber", summary: "执行率整体正常，但信息技术费用环比大幅增长31.8%需关注。", onClick: onDiagnosis }), /*#__PURE__*/
   React.createElement("div", { className: "summary-strip" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "年度总预算"), /*#__PURE__*/React.createElement("strong", null, "¥1,280.00万")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "累计已使用"), /*#__PURE__*/React.createElement("strong", null, "¥724.68万")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "审批中占用"), /*#__PURE__*/React.createElement("strong", null, "¥58.42万")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "总体执行率"), /*#__PURE__*/React.createElement("strong", null, "56.6%"))), /*#__PURE__*/
   React.createElement("div", { className: "two-columns budget-layout" }, /*#__PURE__*/React.createElement("article", { className: "panel" }, /*#__PURE__*/React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "部门预算执行"), /*#__PURE__*/React.createElement("p", null, "截至2026年7月（单位：万元）"))), /*#__PURE__*/React.createElement("div", { className: "budget-detail" }, rows.map((r) => /*#__PURE__*/React.createElement("div", { key: String(r[0]) }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", null, r[0]), /*#__PURE__*/React.createElement("span", null, "已用 ", fmtWan(r[2]), " · 占用 ", fmtWan(r[3])), /*#__PURE__*/React.createElement("b", null, r[4])), /*#__PURE__*/React.createElement("div", { className: "progress" }, /*#__PURE__*/React.createElement("i", { className: r[5] === '预警' ? 'warn' : '', style: { width: String(r[4]) } })))))), /*#__PURE__*/
-  React.createElement("article", { className: "panel" }, /*#__PURE__*/React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "费用结构"), /*#__PURE__*/React.createElement("p", null, "本月费用 ¥246.08万"))), /*#__PURE__*/React.createElement("div", { className: "donut-wrap" }, /*#__PURE__*/React.createElement(EChart, { option: buildDonut(["¥246.08万", "本月费用"], [{ name: "市场推广", value: 36, color: "#2774dc" }, { name: "仓储物流", value: 28, color: "#38a9c5" }, { name: "人员费用", value: 21, color: "#efac43" }, { name: "其他费用", value: 15, color: "#b3bdca" }]), style: { width: 155, height: 155 } }), /*#__PURE__*/React.createElement("div", { className: "donut-legend" }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", null), "市场推广 ", /*#__PURE__*/React.createElement("b", null, "36%")), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", null), "仓储物流 ", /*#__PURE__*/React.createElement("b", null, "28%")), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", null), "人员费用 ", /*#__PURE__*/React.createElement("b", null, "21%")), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("i", null), "其他费用 ", /*#__PURE__*/React.createElement("b", null, "15%")))))), /*#__PURE__*/
+  React.createElement("article", { className: "panel" }, /*#__PURE__*/React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "费用结构"), /*#__PURE__*/React.createElement("p", null, "本月费用 ¥246.08万"))), /*#__PURE__*/React.createElement("div", { className: "ps-donut-layout" }, /*#__PURE__*/
+  React.createElement("div", { className: "ps-donut-left" }, /*#__PURE__*/React.createElement("b", null, "¥246.08万"), /*#__PURE__*/React.createElement("span", null, "本月费用")), /*#__PURE__*/
+  React.createElement(EChart, { option: {
+    title: { show: false },
+    tooltip: {
+      trigger: "item",
+      backgroundColor: "#fff",
+      borderColor: "#e8ecf1",
+      borderWidth: 1,
+      textStyle: { color: "#334155", fontSize: 12 },
+      formatter: function(params: any) { return `<b>${params.name}</b><br/>金额：<b>${(246.08 * params.percent / 100).toFixed(1)}万</b><br/>占比：<b>${params.percent}%</b>`; }
+    },
+    legend: {
+      orient: "vertical",
+      right: 0,
+      top: "center",
+      itemWidth: 12,
+      itemHeight: 12,
+      itemGap: 14,
+      textStyle: { fontSize: 12, color: "#475569" },
+      formatter: function(name: string) {
+        const map: Record<string, string> = { "市场推广": "36%", "仓储物流": "28%", "人员费用": "21%", "其他费用": "15%" };
+        return `{name|${name}}  {pct|${map[name] || ""}}`;
+      },
+      textStyle: { rich: { name: { fontSize: 12, color: "#475569" }, pct: { fontSize: 12, fontWeight: "bold" as any, color: "#1e293b" } } } as any
+    },
+    series: [{
+      type: "pie",
+      radius: ["50%", "75%"],
+      center: ["42%", "50%"],
+      avoidLabelOverlap: false,
+      label: { show: false },
+      emphasis: {
+        label: { show: true, fontSize: 14, fontWeight: "bold" as any },
+        itemStyle: { shadowBlur: 10, shadowColor: "rgba(0,0,0,.15)" }
+      },
+      data: [
+        { value: 36, name: "市场推广", itemStyle: { color: "#2774dc" } },
+        { value: 28, name: "仓储物流", itemStyle: { color: "#38a9c5" } },
+        { value: 21, name: "人员费用", itemStyle: { color: "#efac43" } },
+        { value: 15, name: "其他费用", itemStyle: { color: "#b3bdca" } }
+      ],
+      animationType: "scale",
+      animationEasing: "elasticOut" as any,
+      animationDuration: 1000
+    }]
+  }, style: { width: "100%", height: 200 } })
+  ))), /*#__PURE__*/
   React.createElement("article", { className: "panel cost-trend-panel" }, /*#__PURE__*/
   React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "各费用环比趋势"), /*#__PURE__*/React.createElement("p", null, "本月 vs 上月同期费用对比（单位：万元）")), /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "整体+5.2%")), /*#__PURE__*/
   React.createElement("div", { className: "cost-trend-chart" },
