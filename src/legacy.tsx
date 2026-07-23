@@ -781,12 +781,65 @@ function PayableView({ onDetail, onDiagnosis }) {
   ), /*#__PURE__*/
   React.createElement("article", { className: "panel" }, /*#__PURE__*/
   React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "应付账龄分布"), /*#__PURE__*/React.createElement("p", null, "按账龄区间统计（单位：万元）")), /*#__PURE__*/React.createElement(Status, { tone: "blue" }, "应付 ¥584.23万")), /*#__PURE__*/
-  React.createElement("div", { className: "payable-aging-chart" }, /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l1", style: { height: '55%' } })), /*#__PURE__*/React.createElement("span", null, "未到期"), /*#__PURE__*/React.createElement("strong", null, "¥321.33万"), /*#__PURE__*/React.createElement("small", null, "55%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l2", style: { height: '22%' } })), /*#__PURE__*/React.createElement("span", null, "1-30天"), /*#__PURE__*/React.createElement("strong", null, "¥128.53万"), /*#__PURE__*/React.createElement("small", null, "22%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l3", style: { height: '14%' } })), /*#__PURE__*/React.createElement("span", null, "31-60天"), /*#__PURE__*/React.createElement("strong", null, "¥81.79万"), /*#__PURE__*/React.createElement("small", null, "14%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l4", style: { height: '9%' } })), /*#__PURE__*/React.createElement("span", null, "60天以上"), /*#__PURE__*/React.createElement("strong", null, "¥52.58万"), /*#__PURE__*/React.createElement("small", null, "9%"))
-  )
+  React.createElement(EChart, { option: {
+    grid: { top: 20, right: 80, bottom: 30, left: 10 },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow", shadowStyle: { color: "rgba(0,0,0,.04)" } },
+      backgroundColor: "#fff",
+      borderColor: "#e8ecf1",
+      borderWidth: 1,
+      textStyle: { color: "#334155", fontSize: 12 },
+      formatter: function(params: any) {
+        const p = params[0];
+        const pct = [55, 22, 14, 9][p.dataIndex];
+        return `<b>${p.name}</b><br/>金额：<b>${p.value}万</b><br/>占比：<b>${pct}%</b>`;
+      }
+    },
+    xAxis: {
+      type: "value",
+      max: 360,
+      show: false
+    },
+    yAxis: {
+      type: "category",
+      data: ["未到期", "1-30天", "31-60天", "60天以上"],
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        fontSize: 12,
+        color: "#334155",
+        fontWeight: 500 as any,
+        margin: 8
+      }
+    },
+    series: [{
+      type: "bar",
+      barWidth: 28,
+      data: [
+        { value: 321.33, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#60a5fa" }, { offset: 1, color: "#246bfd" }]), borderRadius: [0, 6, 6, 0] } },
+        { value: 128.53, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#93c5fd" }, { offset: 1, color: "#3b82f6" }]), borderRadius: [0, 6, 6, 0] } },
+        { value: 81.79, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#fdba74" }, { offset: 1, color: "#e99a20" }]), borderRadius: [0, 6, 6, 0] } },
+        { value: 52.58, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#fca5a5" }, { offset: 1, color: "#ef4444" }]), borderRadius: [0, 6, 6, 0] } }
+      ],
+      label: {
+        show: true,
+        position: "right",
+        formatter: function(params: any) {
+          const idx = params.dataIndex;
+          const vals = [["¥321.33万","55%"],["¥128.53万","22%"],["¥81.79万","14%"],["¥52.58万","9%"]];
+          return `{amount|${vals[idx][0]}}\n{pct|${vals[idx][1]}}`;
+        },
+        rich: {
+          amount: { fontSize: 13, fontWeight: "bold" as any, color: "#1e293b", lineHeight: 20 },
+          pct: { fontSize: 11, color: "#94a3b8", lineHeight: 16 }
+        }
+      }
+    }],
+    animationEasing: "elasticOut" as any,
+    animationDuration: 800,
+    animationDelay: function(idx: number) { return idx * 120; }
+  }, style: { width: "100%", height: 220 } })
   )
   ), /*#__PURE__*/
   React.createElement("div", { className: "workflow" }, /*#__PURE__*/React.createElement("div", { className: "done" }, /*#__PURE__*/React.createElement("i", null, "1"), /*#__PURE__*/React.createElement("span", null, "提交申请", /*#__PURE__*/React.createElement("small", null, "业务申请人"))), /*#__PURE__*/React.createElement("b", null), /*#__PURE__*/React.createElement("div", { className: "done" }, /*#__PURE__*/React.createElement("i", null, "2"), /*#__PURE__*/React.createElement("span", null, "财务审核", /*#__PURE__*/React.createElement("small", null, "资料与合规检查"))), /*#__PURE__*/React.createElement("b", null), /*#__PURE__*/React.createElement("div", { className: "current" }, /*#__PURE__*/React.createElement("i", null, "3"), /*#__PURE__*/React.createElement("span", null, "负责人审批", /*#__PURE__*/React.createElement("small", null, "资金安排与决策"))), /*#__PURE__*/React.createElement("b", null), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("i", null, "4"), /*#__PURE__*/React.createElement("span", null, "出纳付款", /*#__PURE__*/React.createElement("small", null, "付款及回单"))), /*#__PURE__*/React.createElement("b", null), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("i", null, "5"), /*#__PURE__*/React.createElement("span", null, "完成归档", /*#__PURE__*/React.createElement("small", null, "记账与资料归档")))), /*#__PURE__*/
