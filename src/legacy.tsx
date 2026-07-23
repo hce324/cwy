@@ -1101,7 +1101,54 @@ function ProductionSalesView({ role, onDiagnosis }) {
     ),
     h("div", { className: "ps-chart-grid" },
       ChartPanel("产销协同达成", "生产、订单、交付与回款关键节点", Ranks([["生产计划达成率","92%",92,"green"],["销售订单达成率","88%",88,"green"],["按期交付率","94%",94,"green"],["销售回款达成率","83%",83,"amber"]]), ["整体良好", "green"]),
-      ChartPanel("销售渠道结构", "按本月销售额贡献", Donut(["¥1,286.4万","全渠道销售"], [["抖音自播",38,"#246bfd"],["抖音达播",28,"#10a88a"],["天猫旗舰店",26,"#e99a20"],["线下经销",8,"#7656d6"]]), ["线上占71.3%", "blue"])
+      ChartPanel("销售渠道结构", "按本月销售额贡献", h("div", { className: "ps-donut-layout" },
+    h("div", { className: "ps-donut-left" }, h("b", null, "¥286.4万"), h("span", null, "全渠道销售")),
+    h(EChart, { option: {
+      title: { show: false },
+      tooltip: {
+        trigger: "item",
+        backgroundColor: "#fff",
+        borderColor: "#e8ecf1",
+        borderWidth: 1,
+        textStyle: { color: "#334155", fontSize: 12 },
+        formatter: function(params: any) { return `<b>${params.name}</b><br/>金额：<b>${(286.4 * params.percent / 100).toFixed(1)}万</b><br/>占比：<b>${params.percent}%</b>`; }
+      },
+      legend: {
+        orient: "vertical",
+        right: 0,
+        top: "center",
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 14,
+        textStyle: { fontSize: 12, color: "#475569" },
+        formatter: function(name: string) {
+          const map: Record<string, string> = { "抖音自播": "38%", "抖音达播": "28%", "天猫旗舰店": "26%", "线下经销": "8%" };
+          return `{name|${name}}  {pct|${map[name] || ""}}`;
+        },
+        textStyle: { rich: { name: { fontSize: 12, color: "#475569" }, pct: { fontSize: 12, fontWeight: "bold" as any, color: "#1e293b" } } } as any
+      },
+      series: [{
+        type: "pie",
+        radius: ["50%", "75%"],
+        center: ["35%", "50%"],
+        avoidLabelOverlap: false,
+        label: { show: false },
+        emphasis: {
+          label: { show: true, fontSize: 14, fontWeight: "bold" as any },
+          itemStyle: { shadowBlur: 10, shadowColor: "rgba(0,0,0,.15)" }
+        },
+        data: [
+          { value: 38, name: "抖音自播", itemStyle: { color: "#246bfd" } },
+          { value: 28, name: "抖音达播", itemStyle: { color: "#10a88a" } },
+          { value: 26, name: "天猫旗舰店", itemStyle: { color: "#e99a20" } },
+          { value: 8, name: "线下经销", itemStyle: { color: "#7656d6" } }
+        ],
+        animationType: "scale",
+        animationEasing: "elasticOut" as any,
+        animationDuration: 1000
+      }]
+    }, style: { width: "100%", height: 200 } })
+  ), ["线上占71.3%", "blue"])
     ),
     Table(["品类", "销售额", "排产额", "产销率", "毛利率", "周转", "状态"], overviewRows)
   );
