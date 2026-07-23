@@ -473,10 +473,10 @@ body::-webkit-scrollbar-thumb {
 .inventory-layout {
   gap: var(--rhythm);
 }
-/* 预算管理页：部门预算执行(宽) + 费用结构(窄) 非等分布局 */
+/* 预算管理页：部门预算执行 + 费用结构 等分并排 */
 .budget-layout {
   gap: var(--rhythm);
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: 1fr 1fr;
 }
 
 /* 部门预算执行：紧凑行高 + 更精致的进度条 */
