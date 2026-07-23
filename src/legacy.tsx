@@ -1019,14 +1019,108 @@ function ProductionSalesView({ role, onDiagnosis }) {
       ],
       self: [
         ChartPanel("自播ROI月度趋势", "GMV / 投流费用；顶部为ROI", Trend([["2月",48,24,"4.82"],["3月",55,26,"5.06"],["4月",62,28,"5.28"],["5月",70,31,"5.46"],["6月",79,34,"5.68"],["7月",88,36,"5.89"]], ["GMV", "投流费用"]), ["ROI 5.89", "green"]),
-        ChartPanel("自播投流费用结构", "按投放目标拆分", Donut(["¥82.6万","本月投流"], [["拉新投放",42,"#246bfd"],["直播间加热",28,"#10a88a"],["商品推广",19,"#e99a20"],["复购召回",11,"#7656d6"]]), ["费用率17.0%", "blue"])
+        ChartPanel("自播投流费用结构", "按投放目标拆分", h("div", { className: "ps-donut-layout" },
+    h("div", { className: "ps-donut-left" }, h("b", null, "¥82.6万"), h("span", null, "本月投流")),
+    h(EChart, { option: {
+      title: { show: false },
+      tooltip: {
+        trigger: "item",
+        backgroundColor: "#fff",
+        borderColor: "#e8ecf1",
+        borderWidth: 1,
+        textStyle: { color: "#334155", fontSize: 12 },
+        formatter: function(params: any) { return `<b>${params.name}</b><br/>金额：<b>${(82.6 * params.percent / 100).toFixed(1)}万</b><br/>占比：<b>${params.percent}%</b>`; }
+      },
+      legend: {
+        orient: "vertical",
+        right: 0,
+        top: "center",
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 14,
+        textStyle: { fontSize: 12, color: "#475569" },
+        formatter: function(name: string) {
+          const map: Record<string, string> = { "拉新投放": "42%", "直播间加热": "28%", "商品推广": "19%", "复购召回": "11%" };
+          return `{name|${name}}  {pct|${map[name] || ""}}`;
+        },
+        textStyle: { rich: { name: { fontSize: 12, color: "#475569" }, pct: { fontSize: 12, fontWeight: "bold" as any, color: "#1e293b" } } } as any
+      },
+      series: [{
+        type: "pie",
+        radius: ["50%", "75%"],
+        center: ["48%", "50%"],
+        avoidLabelOverlap: false,
+        label: { show: false },
+        emphasis: {
+          label: { show: true, fontSize: 14, fontWeight: "bold" as any },
+          itemStyle: { shadowBlur: 10, shadowColor: "rgba(0,0,0,.15)" }
+        },
+        data: [
+          { value: 42, name: "拉新投放", itemStyle: { color: "#246bfd" } },
+          { value: 28, name: "直播间加热", itemStyle: { color: "#10a88a" } },
+          { value: 19, name: "商品推广", itemStyle: { color: "#e99a20" } },
+          { value: 11, name: "复购召回", itemStyle: { color: "#7656d6" } }
+        ],
+        animationType: "scale",
+        animationEasing: "elasticOut" as any,
+        animationDuration: 1000
+      }]
+    }, className: "ps-donut-chart", style: { width: "100%", height: 200 } })
+  ), ["费用率17.0%", "blue"])
       ],
       creator: [
         ChartPanel("达播ROI月度趋势", "GMV / 合作费用；顶部为ROI", Trend([["2月",46,28,"3.26"],["3月",54,31,"3.42"],["4月",61,35,"3.54"],["5月",67,38,"3.61"],["6月",75,42,"3.66"],["7月",84,46,"3.72"]], ["达播GMV", "佣金及坑位费"]), ["低于目标4.0", "amber"]),
         ChartPanel("达人合作效率", "按ROI与退货风险综合评价", Ranks([["达人C·生活方式","ROI 4.62",92,"green"],["达人B·成分测评","ROI 4.18",84,"green"],["达人A·头部美妆","ROI 3.24",65,"amber"],["达人D·垂类新秀","ROI 2.94",48,"amber"]]), ["1位亏损", "red"])
       ],
       sku: [
-        ChartPanel("SKU销售贡献集中度", "核心、成长、稳定与低效分层", Donut(["128个","在售SKU"], [["核心SKU",38,"#246bfd"],["成长SKU",27,"#10a88a"],["稳定SKU",26,"#e99a20"],["低效SKU",9,"#e24d4d"]]), ["低效11个", "amber"]),
+        ChartPanel("SKU销售贡献集中度", "核心、成长、稳定与低效分层", h("div", { className: "ps-donut-layout" },
+    h("div", { className: "ps-donut-left" }, h("b", null, "128个"), h("span", null, "在售SKU")),
+    h(EChart, { option: {
+      title: { show: false },
+      tooltip: {
+        trigger: "item",
+        backgroundColor: "#fff",
+        borderColor: "#e8ecf1",
+        borderWidth: 1,
+        textStyle: { color: "#334155", fontSize: 12 },
+        formatter: function(params: any) { return `<b>${params.name}</b><br/>SKU数：<b>${Math.round(128 * params.percent / 100)}个</b><br/>占比：<b>${params.percent}%</b>`; }
+      },
+      legend: {
+        orient: "vertical",
+        right: 0,
+        top: "center",
+        itemWidth: 12,
+        itemHeight: 12,
+        itemGap: 14,
+        textStyle: { fontSize: 12, color: "#475569" },
+        formatter: function(name: string) {
+          const map: Record<string, string> = { "核心SKU": "38%", "成长SKU": "27%", "稳定SKU": "26%", "低效SKU": "9%" };
+          return `{name|${name}}  {pct|${map[name] || ""}}`;
+        },
+        textStyle: { rich: { name: { fontSize: 12, color: "#475569" }, pct: { fontSize: 12, fontWeight: "bold" as any, color: "#1e293b" } } } as any
+      },
+      series: [{
+        type: "pie",
+        radius: ["50%", "75%"],
+        center: ["48%", "50%"],
+        avoidLabelOverlap: false,
+        label: { show: false },
+        emphasis: {
+          label: { show: true, fontSize: 14, fontWeight: "bold" as any },
+          itemStyle: { shadowBlur: 10, shadowColor: "rgba(0,0,0,.15)" }
+        },
+        data: [
+          { value: 38, name: "核心SKU", itemStyle: { color: "#246bfd" } },
+          { value: 27, name: "成长SKU", itemStyle: { color: "#10a88a" } },
+          { value: 26, name: "稳定SKU", itemStyle: { color: "#e99a20" } },
+          { value: 9, name: "低效SKU", itemStyle: { color: "#e24d4d" } }
+        ],
+        animationType: "scale",
+        animationEasing: "elasticOut" as any,
+        animationDuration: 1000
+      }]
+    }, className: "ps-donut-chart", style: { width: "100%", height: 200 } })
+  ), ["低效11个", "amber"]),
         ChartPanel("重点SKU经营健康度", "销售、毛利、ROI与周转综合评分", Ranks([["焕亮精华30ml","92分",92,"green"],["家清组合3件套","86分",86,"green"],["轻食代餐7袋","78分",78,"green"],["夏季身体乳","43分",43,"amber"]]), ["SKU-076预警", "red"])
       ],
       supply: [
@@ -1147,7 +1241,7 @@ function ProductionSalesView({ role, onDiagnosis }) {
         animationEasing: "elasticOut" as any,
         animationDuration: 1000
       }]
-    }, style: { width: "100%", height: 200 } })
+    }, className: "ps-donut-chart", style: { width: "100%", height: 200 } })
   ), ["线上占71.3%", "blue"])
     ),
     Table(["品类", "销售额", "排产额", "产销率", "毛利率", "周转", "状态"], overviewRows)
@@ -1244,7 +1338,7 @@ function BudgetView({ onDiagnosis }) {
     series: [{
       type: "pie",
       radius: ["50%", "75%"],
-      center: ["42%", "50%"],
+      center: ["48%", "50%"],
       avoidLabelOverlap: false,
       label: { show: false },
       emphasis: {
@@ -1261,7 +1355,7 @@ function BudgetView({ onDiagnosis }) {
       animationEasing: "elasticOut" as any,
       animationDuration: 1000
     }]
-  }, style: { width: "100%", height: 200 } })
+  }, className: "ps-donut-chart", style: { width: "100%", height: 200 } })
   ))), /*#__PURE__*/
   React.createElement("article", { className: "panel cost-trend-panel" }, /*#__PURE__*/
   React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "各费用环比趋势"), /*#__PURE__*/React.createElement("p", null, "本月 vs 上月同期费用对比（单位：万元）")), /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "整体+5.2%")), /*#__PURE__*/
