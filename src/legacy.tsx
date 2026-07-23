@@ -614,12 +614,66 @@ function ReceivableView({ onCollect, role, onDiagnosis }) {
   React.createElement("div", { className: "summary-strip" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "应收总额"), /*#__PURE__*/React.createElement("strong", null, "¥384.26万")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "逾期金额"), /*#__PURE__*/React.createElement("strong", { className: "red" }, "¥161.43万")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "本月已回款"), /*#__PURE__*/React.createElement("strong", null, "¥286.00万")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", null, "应收周转天数"), /*#__PURE__*/React.createElement("strong", null, "52天"))), /*#__PURE__*/
   React.createElement("div", { className: "two-columns receivable-layout" }, /*#__PURE__*/
   React.createElement("article", { className: "panel" }, /*#__PURE__*/
-  React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "应收账龄分布"), /*#__PURE__*/React.createElement("p", null, "按账龄区间统计金额占比")), /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "逾期占比 58%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-chart" }, /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l1", style: { height: '42%' } })), /*#__PURE__*/React.createElement("span", null, "未到期"), /*#__PURE__*/React.createElement("strong", null, "¥161.38万"), /*#__PURE__*/React.createElement("small", null, "42%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l2", style: { height: '26%' } })), /*#__PURE__*/React.createElement("span", null, "1-30天"), /*#__PURE__*/React.createElement("strong", null, "¥99.90万"), /*#__PURE__*/React.createElement("small", null, "26%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l3", style: { height: '19%' } })), /*#__PURE__*/React.createElement("span", null, "31-60天"), /*#__PURE__*/React.createElement("strong", null, "¥73.00万"), /*#__PURE__*/React.createElement("small", null, "19%")), /*#__PURE__*/
-  React.createElement("div", { className: "aging-col" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar-wrap" }, /*#__PURE__*/React.createElement("div", { className: "aging-bar l4", style: { height: '13%' } })), /*#__PURE__*/React.createElement("span", null, "60天以上"), /*#__PURE__*/React.createElement("strong", null, "¥49.98万"), /*#__PURE__*/React.createElement("small", null, "13%"))
+  React.createElement("div", { className: "panel-title" }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", null, "应收账龄分布"), /*#__PURE__*/React.createElement("p", null, "按账龄区间统计金额占比")), /*#__PURE__*/React.createElement(Status, { tone: "amber" }, "逾期占比 58%"), /*#__PURE__*/
+  React.createElement(EChart, { option: {
+    grid: { top: 20, right: 80, bottom: 30, left: 10 },
+    tooltip: {
+      trigger: "axis",
+      axisPointer: { type: "shadow", shadowStyle: { color: "rgba(0,0,0,.04)" } },
+      backgroundColor: "#fff",
+      borderColor: "#e8ecf1",
+      borderWidth: 1,
+      textStyle: { color: "#334155", fontSize: 12 },
+      formatter: function(params: any) {
+        const p = params[0];
+        const pct = [42, 26, 19, 13][p.dataIndex];
+        return `<b>${p.name}</b><br/>金额：<b>${p.value}万</b><br/>占比：<b>${pct}%</b>`;
+      }
+    },
+    xAxis: {
+      type: "value",
+      max: 180,
+      show: false
+    },
+    yAxis: {
+      type: "category",
+      data: ["未到期", "1-30天", "31-60天", "60天以上"],
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: {
+        fontSize: 12,
+        color: "#334155",
+        fontWeight: 500 as any,
+        margin: 8
+      }
+    },
+    series: [{
+      type: "bar",
+      barWidth: 28,
+      data: [
+        { value: 161.38, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#60a5fa" }, { offset: 1, color: "#246bfd" }]), borderRadius: [0, 6, 6, 0] } },
+        { value: 99.90, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#93c5fd" }, { offset: 1, color: "#3b82f6" }]), borderRadius: [0, 6, 6, 0] } },
+        { value: 73.00, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#fdba74" }, { offset: 1, color: "#e99a20" }]), borderRadius: [0, 6, 6, 0] } },
+        { value: 49.98, itemStyle: { color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: "#fca5a5" }, { offset: 1, color: "#ef4444" }]), borderRadius: [0, 6, 6, 0] } }
+      ],
+      label: {
+        show: true,
+        position: "right",
+        formatter: function(params: any) {
+          const idx = params.dataIndex;
+          const vals = [["¥161.38万","42%"],["¥99.90万","26%"],["¥73.00万","19%"],["¥49.98万","13%"]];
+          return `{amount|${vals[idx][0]}}\n{pct|${vals[idx][1]}}`;
+        },
+        rich: {
+          amount: { fontSize: 13, fontWeight: "bold" as any, color: "#1e293b", lineHeight: 20 },
+          pct: { fontSize: 11, color: "#94a3b8", lineHeight: 16 }
+        }
+      }
+    }],
+    animationEasing: "elasticOut" as any,
+    animationDuration: 800,
+    animationDelay: function(idx: number) { return idx * 120; }
+  }, style: { width: "100%", height: 220 } })
   )
   ), /*#__PURE__*/
   React.createElement("article", { className: "panel" }, /*#__PURE__*/
